@@ -12,7 +12,8 @@ jobs:
       - name: Install terminus
         run: |
           mkdir -p ~/terminus && cd ~/terminus
-          curl -L https://github.com/pantheon-systems/terminus/releases/download/3.6.1/terminus.phar --output terminus
+          # Terminus 3.x rejects PHP 8.4+ (ubuntu-latest). 4.x supports 8.4/8.5.
+          curl -L https://github.com/pantheon-systems/terminus/releases/download/4.3.5/terminus.phar --output terminus
           chmod +x terminus
           sudo ln -s ~/terminus/terminus /usr/local/bin/terminus
       - name: Login to terminus
