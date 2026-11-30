@@ -3,6 +3,7 @@ name: Create database backup.
 on:
   schedule:
     - cron: '0 0 */2 * *' # Run every two days
+  workflow_dispatch:
 
 jobs:
   build:
