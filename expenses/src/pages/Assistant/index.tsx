@@ -15,6 +15,7 @@ import {
   Shuffle,
   Sparkles,
   Square,
+  Zap,
 } from 'lucide-react';
 import AiMarkdown from '../../components/ai/AiMarkdown';
 import LazyAiChatChart from '../../components/ai/LazyAiChatChart';
@@ -32,7 +33,12 @@ import { getAiItems } from '../../ai/data';
 import { getShareDescriptions } from '../../ai/storage';
 import { useData } from '../../context';
 import { ChatMessage } from '../../ai/chatSession';
-import { AI_STORAGE_KEYS, modelLabel, nextChatModel } from '../../ai/config';
+import {
+  AI_FASTER_OFFER_DELAY_MS,
+  AI_STORAGE_KEYS,
+  modelLabel,
+  nextChatModel,
+} from '../../ai/config';
 import { isAiDebugEnabled } from '../../ai/debug';
 import AiDebugPanel from '../../components/ai/AiDebugPanel';
 
@@ -89,9 +95,22 @@ const AssistantMessage: React.FC<{
   message: ChatMessage;
   onRetry?: () => void;
   onRetryAlt?: () => void;
+  onFaster?: () => void;
   onFollowUp?: (question: string) => void;
   altModel?: string | null;
-}> = ({ message, onRetry, onRetryAlt, onFollowUp, altModel }) => {
+  fasterModel?: string | null;
+}> = ({
+  message,
+  onRetry,
+  onRetryAlt,
+  onFaster,
+  onFollowUp,
+  altModel,
+  fasterModel,
+}) => {
+  const waiting = message.status === 'streaming' && !message.text;
+  const showFaster = waiting && onFaster && fasterModel;
+
   return (
     <div
       className={`ai-message ai-message--assistant ai-message--${message.status}`}
@@ -103,9 +122,23 @@ const AssistantMessage: React.FC<{
         {message.charts?.map((chart, index) => (
           <LazyAiChatChart key={`${message.id}-${index}`} spec={chart} />
         ))}
-        {message.activity && !message.text && (
-          <div className="ai-message__activity">
-            <span className="ai-shimmer">{message.activity}…</span>
+        {waiting && (
+          <div className="ai-message__waiting">
+            {message.activity && (
+              <div className="ai-message__activity">
+                <span className="ai-shimmer">{message.activity}…</span>
+              </div>
+            )}
+            {showFaster && (
+              <button
+                type="button"
+                className="ai-message__faster"
+                onClick={onFaster}
+              >
+                <Zap size={14} />
+                Faster with {modelLabel(fasterModel)}
+              </button>
+            )}
           </div>
         )}
         {message.text && <AiMarkdown text={message.text} />}
@@ -165,12 +198,35 @@ const Chat: React.FC<{ apiKey: string; dataLoading: boolean }> = ({
   apiKey,
   dataLoading,
 }) => {
-  const { messages, busy, send, retry, stop, reset, hasData, summaryTokens } =
-    useAiChat(apiKey);
+  const {
+    messages,
+    busy,
+    send,
+    retry,
+    switchToFaster,
+    fasterModel,
+    stop,
+    reset,
+    hasData,
+    summaryTokens,
+  } = useAiChat(apiKey);
   const [input, setInput] = useState('');
+  const [offerFaster, setOfferFaster] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(
     () => localStorage.getItem(AI_STORAGE_KEYS.chatShowSuggestions) === 'true'
   );
+
+  useEffect(() => {
+    if (!busy || !fasterModel) {
+      setOfferFaster(false);
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setOfferFaster(true),
+      AI_FASTER_OFFER_DELAY_MS
+    );
+    return () => window.clearTimeout(timer);
+  }, [busy, fasterModel]);
   useEffect(() => {
     if (showSuggestions) {
       localStorage.setItem(AI_STORAGE_KEYS.chatShowSuggestions, 'true');
@@ -206,7 +262,7 @@ const Chat: React.FC<{ apiKey: string; dataLoading: boolean }> = ({
   const lastDebug = lastMessage?.debug?.steps.length;
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages.length, lastText, lastCharts, lastFollowUps, lastDebug, showSuggestions]);
+  }, [messages.length, lastText, lastCharts, lastFollowUps, lastDebug, showSuggestions, offerFaster]);
 
   useEffect(() => {
     const el = inputRef.current;
@@ -322,6 +378,12 @@ const Chat: React.FC<{ apiKey: string; dataLoading: boolean }> = ({
               !busy;
             const altModel = canRetry ? nextChatModel(message.failedModel) : null;
             const latest = index === messages.length - 1;
+            const canOfferFaster =
+              latest &&
+              offerFaster &&
+              !!fasterModel &&
+              message.status === 'streaming' &&
+              !message.text;
             return message.role === 'user' ? (
               <UserMessage key={message.id} message={message} />
             ) : (
@@ -333,7 +395,13 @@ const Chat: React.FC<{ apiKey: string; dataLoading: boolean }> = ({
                 onRetryAlt={
                   altModel ? () => retry(message.id, altModel) : undefined
                 }
+                onFaster={
+                  canOfferFaster
+                    ? () => switchToFaster(fasterModel)
+                    : undefined
+                }
                 altModel={altModel}
+                fasterModel={canOfferFaster ? fasterModel : null}
               />
             );
           })}
