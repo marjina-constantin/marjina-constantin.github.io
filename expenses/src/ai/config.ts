@@ -16,6 +16,9 @@ export const AI_MODELS = {
 /** Cooldown when a 429 has no retryDelay. */
 export const AI_DEFAULT_COOLDOWN_SECONDS = 60;
 
+/** Delay before offering a faster (next) model while a reply is still pending. */
+export const AI_FASTER_OFFER_DELAY_MS = 3500;
+
 export type AiModelTier = keyof typeof AI_MODELS;
 
 /** Short model label shown under answers, e.g. "3.8-flash". */

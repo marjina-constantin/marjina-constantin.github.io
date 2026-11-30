@@ -10,7 +10,7 @@ import {
   describeAiError,
   streamGenerate,
 } from '../client';
-import { AI_LIMITS, AI_MODELS } from '../config';
+import { AI_LIMITS, AI_MODELS, nextChatModel } from '../config';
 import {
   ChatMessage,
   chatSession,
@@ -116,6 +116,14 @@ export function useAiChat(apiKey: string) {
   const [messages, setMessages] = useState<ChatMessage[]>(chatSession.messages);
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const busyRef = useRef(false);
+  const sendRef = useRef<(question: string, preferModel?: string) => Promise<void>>(
+    async () => undefined
+  );
+  /** After stop, resend the same question with a faster model. */
+  const pendingSwitchRef = useRef<{ text: string; model: string } | null>(null);
+  /** Model this in-flight turn started on (for the mid-request faster offer). */
+  const inflightPreferRef = useRef<string | null>(null);
 
   const shareDescriptions = getShareDescriptions();
   const items = useMemo(() => getAiItems(data.raw || []), [data.raw]);
@@ -146,7 +154,7 @@ export function useAiChat(apiKey: string) {
   const send = useCallback(
     async (question: string, preferModel?: string) => {
       const trimmed = question.trim();
-      if (!trimmed || busy || !apiKey) return;
+      if (!trimmed || busyRef.current || !apiKey) return;
 
       const assistantId = newId();
       const trace = isAiDebugEnabled() ? createDebugTrace() : null;
@@ -165,7 +173,9 @@ export function useAiChat(apiKey: string) {
           ...(trace && { debug: snapshotTrace(trace) }),
         },
       ]);
+      busyRef.current = true;
       setBusy(true);
+      inflightPreferRef.current = preferModel || AI_MODELS.chat[0];
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -357,48 +367,88 @@ export function useAiChat(apiKey: string) {
                 : { message: (error as Error)?.message || String(error) },
           });
         }
-        patchMessage(assistantId, {
-          text: stopped || !partial ? partial || errorText : `${partial}\n\n_${errorText}_`,
-          status: stopped ? 'stopped' : 'error',
-          activity: undefined,
-          tokens: tokens || undefined,
-          failedModel: stopped ? undefined : failedModel,
-          ...(trace && { debug: finishDebugTrace(trace) }),
-        });
+        // Mid-request model switch removes the in-flight pair before aborting.
+        if (!(stopped && pendingSwitchRef.current)) {
+          patchMessage(assistantId, {
+            text: stopped || !partial ? partial || errorText : `${partial}\n\n_${errorText}_`,
+            status: stopped ? 'stopped' : 'error',
+            activity: undefined,
+            tokens: tokens || undefined,
+            failedModel: stopped ? undefined : failedModel,
+            ...(trace && { debug: finishDebugTrace(trace) }),
+          });
+        }
       } finally {
         abortRef.current = null;
+        inflightPreferRef.current = null;
+        busyRef.current = false;
         setBusy(false);
+        const pending = pendingSwitchRef.current;
+        if (pending) {
+          pendingSwitchRef.current = null;
+          setTimeout(() => {
+            void sendRef.current(pending.text, pending.model);
+          }, 0);
+        }
       }
     },
-    [apiKey, busy, currency, items, patchMessage, shareDescriptions, summary]
+    [apiKey, currency, items, patchMessage, shareDescriptions, summary]
   );
+
+  sendRef.current = send;
 
   /** Re-asks the question behind a failed answer, replacing both messages. */
   const retry = useCallback(
     (assistantId: string, preferModel?: string) => {
-      if (busy) return;
+      if (busyRef.current) return;
       const index = messages.findIndex((m) => m.id === assistantId);
       const question = messages[index - 1];
       if (index < 1 || question?.role !== 'user') return;
       setMessages((prev) => prev.filter((m) => m.id !== assistantId && m.id !== question.id));
-      send(question.text, preferModel);
+      void send(question.text, preferModel);
     },
-    [busy, messages, send]
+    [messages, send]
   );
 
-  const stop = useCallback(() => abortRef.current?.abort(), []);
+  /**
+   * Aborts the in-flight reply and restarts it on `preferModel` (usually the next,
+   * lighter chat model). Used by the mid-request "Faster with…" control.
+   */
+  const switchToFaster = useCallback(
+    (preferModel: string) => {
+      if (!busyRef.current || !preferModel) return;
+      const index = messages.findIndex((m) => m.status === 'streaming');
+      const question = index > 0 ? messages[index - 1] : null;
+      if (!question || question.role !== 'user') return;
+
+      pendingSwitchRef.current = { text: question.text, model: preferModel };
+      setMessages((prev) => prev.filter((_, i) => i !== index && i !== index - 1));
+      abortRef.current?.abort();
+    },
+    [messages]
+  );
+
+  const stop = useCallback(() => {
+    pendingSwitchRef.current = null;
+    abortRef.current?.abort();
+  }, []);
 
   const reset = useCallback(() => {
+    pendingSwitchRef.current = null;
     abortRef.current?.abort();
     clearChatSession();
     setMessages([]);
   }, []);
+
+  const fasterModel = busy ? nextChatModel(inflightPreferRef.current || undefined) : null;
 
   return {
     messages,
     busy,
     send,
     retry,
+    switchToFaster,
+    fasterModel,
     stop,
     reset,
     hasData: items.length > 0,

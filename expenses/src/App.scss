@@ -3530,9 +3530,34 @@ input[type="date"] {
     color: #ffb3b3;
   }
 
-  &__activity {
+  &__waiting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
     padding-top: 0.25rem;
+  }
+
+  &__activity {
     font-size: 0.9rem;
+  }
+
+  &__faster {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+    color: var(--accent-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    animation: ai-faster-in 0.25s ease-out;
+
+    &:hover {
+      background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+    }
   }
 
   &__footer {
@@ -3569,6 +3594,18 @@ input[type="date"] {
         background: color-mix(in srgb, var(--accent-color) 12%, transparent);
       }
     }
+  }
+}
+
+@keyframes ai-faster-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
