@@ -12,10 +12,12 @@ GitHub Pages user site. The product that matters is the React PWA in `expenses/`
 On every **push to `master`**, `.github/workflows/node.js.yml` does:
 
 ```
-cd expenses && yarn && yarn build
+cd expenses && yarn install --frozen-lockfile && yarn build
 cp home/index.html ../404.html && mv home/* .
 force-push the result to origin/prod
 ```
+
+PRs targeting `master` run install + build only (no deploy). Yarn is cached via `setup-node`. Do not add a sleep after the `prod` push — Pages catches up on its own; the deploy email is sent as soon as `prod` is updated.
 
 Source on `master` → CI build → `prod` → live. The agent does not deploy; merging/pushing to `master` does.
 

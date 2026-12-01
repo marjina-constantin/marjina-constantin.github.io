@@ -53,6 +53,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     // Enable source maps for debugging (disable in production for smaller bundles)
     sourcemap: false,
+    // Skip gzip size reporting (saves a bit on CI/local production builds)
+    reportCompressedSize: false,
   },
   // Optimize dependencies
   optimizeDeps: {
