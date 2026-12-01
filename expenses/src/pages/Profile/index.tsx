@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Palette } from 'lucide-react';
+import { CircleUser, Palette } from 'lucide-react';
 import {
   logout,
   useAuthDispatch,
@@ -9,7 +9,6 @@ import {
 } from '../../context';
 import { useNavigate } from 'react-router-dom';
 import { currencies } from '../../utils/constants';
-import { FaUserCircle } from 'react-icons/fa';
 import { fetchRequest } from '../../utils/utils';
 import { notificationType, themeList } from '../../utils/constants';
 import { AuthState } from '../../types/types';
@@ -93,7 +92,7 @@ const Profile = () => {
   return (
     <div className="user-page">
       <div className={blink ? 'user-avatar saved' : 'user-avatar'}>
-        <FaUserCircle />
+        <CircleUser />
       </div>
       <h3>{userDetails.current_user.name}</h3>
       <div className="user-settings">
