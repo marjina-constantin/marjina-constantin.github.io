@@ -16,8 +16,17 @@ const labelOrder = (label: string) => {
   return index < 0 ? null : Number(match[2]) * 12 + index;
 };
 
+/** Inverse of monthKeyLabel: "December 2026" → "2026-12". */
+export const monthLabelKey = (label: string) => {
+  const order = labelOrder(label);
+  if (order === null) return null;
+  const year = Math.floor(order / 12);
+  const month = (order % 12) + 1;
+  return `${year}-${String(month).padStart(2, '0')}`;
+};
+
 /**
- * Month page that hosts the budgets: the current month when it has entries,
+ * Homepage landing month: the current month when it has entries,
  * otherwise the newest month that is not in the future.
  */
 export const budgetHostMonth = (labels: string[], today: Date) => {
