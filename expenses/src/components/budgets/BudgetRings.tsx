@@ -6,18 +6,17 @@ import {
   BudgetRing,
   BudgetWindow,
   budgetChoices,
-  budgetHostMonth,
   budgetStatus,
   budgetUnlockLabel,
   buildBudgetBaseline,
   buildBudgets,
   countCompleteExpenseMonths,
   monthKeyLabel,
+  monthLabelKey,
   monthPace,
   summarizeBudgets,
   windowLabel,
 } from '../../budgets/model';
-import { monthNames } from '../../utils/constants';
 import { formatNumber } from '../../utils/utils';
 
 const prefersReducedMotion = () =>
@@ -164,21 +163,24 @@ const SummaryBar: React.FC<{ ratio: number; pace: number }> = ({ ratio, pace }) 
 
 const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
   const { data } = useDataFetcher();
-  const hostMonth = budgetHostMonth(Object.keys(data.groupedData || {}), new Date());
-  const visible = !data.filtered && !!monthLabel && monthLabel === hostMonth;
+  const viewedKey = monthLabel ? monthLabelKey(monthLabel) : null;
   const items = useMemo(() => getAiItems(data.raw || []), [data.raw]);
   const today = localToday();
-  const pace = monthPace(today);
+  const todayKey = today.slice(0, 7);
+  const isCurrent = !!viewedKey && viewedKey === todayKey;
+  const visible = !data.filtered && !!viewedKey && viewedKey <= todayKey;
+  const asOf = isCurrent ? today : `${viewedKey || todayKey}-01`;
+  const pace = isCurrent ? monthPace(today) : 1;
   const completeMonths = useMemo(
-    () => countCompleteExpenseMonths(items, today),
-    [items, today]
+    () => countCompleteExpenseMonths(items, asOf),
+    [items, asOf]
   );
   const { options, defaultWindow } = budgetChoices(completeMonths);
   const [picked, setPicked] = useState<BudgetWindow | null>(null);
   const windowSize = picked && options.includes(picked) ? picked : defaultWindow;
   const baseline = useMemo(
-    () => (visible && options.length ? buildBudgetBaseline(items, today, windowSize) : null),
-    [items, today, windowSize, visible, options.length]
+    () => (visible && options.length ? buildBudgetBaseline(items, asOf, windowSize) : null),
+    [items, asOf, windowSize, visible, options.length]
   );
   const rings = useMemo(() => (baseline ? buildBudgets(baseline) : []), [baseline]);
   const summary = useMemo(() => summarizeBudgets(rings), [rings]);
@@ -219,12 +221,12 @@ const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
     positions.current = next;
   }, [orderKey, open]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    setTipId(null);
+    return () => {
       if (tipTimer.current) window.clearTimeout(tipTimer.current);
-    },
-    []
-  );
+    };
+  }, [viewedKey]);
 
   const showTip = (id: string, hold: boolean) => {
     if (tipTimer.current) window.clearTimeout(tipTimer.current);
@@ -238,25 +240,27 @@ const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
     setTipId((current) => (current === id ? null : current));
   };
 
-  if (!visible) return null;
+  if (!visible || !viewedKey) return null;
 
-  const currentMonthName = monthNames[Number(today.slice(5, 7)) - 1];
+  const titleMonth = monthKeyLabel(viewedKey).split(' ')[0];
   const monthCount = baseline?.months.length || completeMonths;
   const sourceMonth = baseline?.months[baseline.months.length - 1];
   const note =
     completeMonths < 3 && sourceMonth
-      ? `${monthKeyLabel(today.slice(0, 7))} is based on ${monthKeyLabel(sourceMonth)}, your last completed month.`
+      ? `${monthKeyLabel(viewedKey)} is based on ${monthKeyLabel(sourceMonth)}, the previous month.`
       : windowSize === 'all'
         ? `Average of all ${monthCount} completed ${monthCount === 1 ? 'month' : 'months'}.`
         : `Average of your last ${monthCount} completed ${monthCount === 1 ? 'month' : 'months'}.`;
-  const hasCurrentExpenses = items.some(
-    (item) => item.kind === 'expense' && item.month === today.slice(0, 7)
+  const hasMonthExpenses = items.some(
+    (item) => item.kind === 'expense' && item.month === viewedKey
   );
   const emptyMessage = options.length
     ? 'Not enough spending in your last completed months to suggest budgets.'
-    : hasCurrentExpenses
-      ? `Not enough history yet. Monthly budgets unlock on ${budgetUnlockLabel(today)}, after this month closes.`
-      : `Not enough history yet. Add expenses this month - monthly budgets unlock on ${budgetUnlockLabel(today)}, after the month closes.`;
+    : isCurrent
+      ? hasMonthExpenses
+        ? `Not enough history yet. Monthly budgets unlock on ${budgetUnlockLabel(today)}, after this month closes.`
+        : `Not enough history yet. Add expenses this month - monthly budgets unlock on ${budgetUnlockLabel(today)}, after the month closes.`
+      : 'Not enough earlier months to suggest budgets for this month.';
   const unbudgeted = baseline?.unbudgeted || [];
 
   return (
@@ -270,7 +274,7 @@ const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
           onClick={() => setOpen((value) => !value)}
         >
           <span className="budget-card__heading">
-            <span className="budget-card__title">{currentMonthName} budgets</span>
+            <span className="budget-card__title">{titleMonth} budgets</span>
             {rings.length > 0 ? (
               <span className="budget-card__meta">
                 <span>
@@ -282,7 +286,11 @@ const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
               </span>
             ) : (
               <span className="budget-card__meta">
-                {options.length ? 'No suggestions yet' : `Unlocks ${budgetUnlockLabel(today)}`}
+                {options.length
+                  ? 'No suggestions yet'
+                  : isCurrent
+                    ? `Unlocks ${budgetUnlockLabel(today)}`
+                    : 'No earlier months'}
               </span>
             )}
           </span>
