@@ -6,7 +6,7 @@ alwaysApply: true
 # Expenses hosting
 
 - Work in `expenses/`. This git repo is `marjina-constantin.github.io`; default branch is `master`.
-- GitHub Pages serves branch `prod`. Never commit or force-push `prod`. CI on push to `master` builds `expenses` and updates `prod`. PRs run install + build only.
+- GitHub Pages serves branch `prod`. Never commit or force-push `prod`. CI on push to `master` builds `expenses` and updates `prod`. After the `prod` push, CI waits until the Pages build for that commit is `built`, then emails.
 - Do not commit `expenses/home/`, `node_modules`, or `dist`. Do not hand-edit root `404.html`.
 - Prefer a feature branch + PR into `master`. Push straight to `master` only if the user asks for a quick deploy.
 - Before any `git push` (including a direct push to `master`): `git fetch` the branch you are updating and rebase onto the latest remote tip. Do not push if you are behind. Never force-push `master` or `prod`.

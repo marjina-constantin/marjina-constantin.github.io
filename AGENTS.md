@@ -17,7 +17,7 @@ cp home/index.html ../404.html && mv home/* .
 force-push the result to origin/prod
 ```
 
-PRs targeting `master` run install + build only (no deploy). Yarn is cached via `setup-node`. After the `prod` push, CI sleeps 50s before the deploy email so Pages has time to publish; that wait does not delay the deploy itself.
+Yarn is cached via `setup-node`. After the `prod` push, CI polls the GitHub Pages builds API until that commit is `built`, then sends the deploy email.
 
 Source on `master` → CI build → `prod` → live. The agent does not deploy; merging/pushing to `master` does.
 

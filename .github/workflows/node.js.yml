@@ -1,13 +1,11 @@
 # Build the expenses PWA and publish it to the `prod` branch (GitHub Pages).
-# Yarn is cached; the 50s sleep after the prod push is only so the deploy email
-# goes out after Pages has had time to pick up the new commit.
+# Yarn is cached. After the prod push, wait until the Pages build for that
+# commit reports status "built", then send the deploy email.
 
 name: Node.js CI
 
 on:
   push:
-    branches: [master]
-  pull_request:
     branches: [master]
 
 concurrency:
@@ -37,7 +35,6 @@ jobs:
         run: yarn build && cp home/index.html ../404.html && mv home/* .
 
       - name: Deploy
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: |
           {
             echo 'LAST_COMMIT_MSG<<EOF'
@@ -57,11 +54,37 @@ jobs:
           github_token: ${{ secrets.ACTIONS_DEPLOY_ACCESS_TOKEN }}
           repository: ${{ github.repository }}
 
-      - name: Email after Pages has time to publish
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      - name: Wait for GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sleep 50s
-          node expenses/sendEmail.js "$LAST_COMMIT_MSG"
+          set -euo pipefail
+          COMMIT=$(git rev-parse HEAD)
+          echo "Waiting for Pages build of ${COMMIT}"
+          i=0
+          while [ "$i" -lt 36 ]; do
+            i=$((i + 1))
+            payload=$(gh api "repos/${GITHUB_REPOSITORY}/pages/builds/latest")
+            status=$(printf '%s' "$payload" | jq -r .status)
+            sha=$(printf '%s' "$payload" | jq -r .commit)
+            echo "try ${i}: status=${status} commit=${sha}"
+            if [ "$sha" = "$COMMIT" ]; then
+              if [ "$status" = "built" ]; then
+                echo "GitHub Pages is live"
+                exit 0
+              fi
+              if [ "$status" = "errored" ]; then
+                echo "GitHub Pages build failed"
+                exit 1
+              fi
+            fi
+            sleep 5
+          done
+          echo "Timed out waiting for GitHub Pages (3 minutes)"
+          exit 1
+
+      - name: Email
+        run: node expenses/sendEmail.js "$LAST_COMMIT_MSG"
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
