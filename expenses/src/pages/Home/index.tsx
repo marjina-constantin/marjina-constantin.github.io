@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useNotification } from '../../context';
 import { deleteNode, fetchData } from '../../utils/utils';
 import Modal from '../../components/ui/Modal';
@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { TransactionOrIncomeItem } from '../../types/types';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
 import { useDataFetcher } from '../../hooks/useDataFetcher';
+import { budgetHostMonth } from '../../budgets/model';
 
 const Home = () => {
   const showNotification = useNotification();
@@ -79,18 +80,30 @@ const Home = () => {
     () => months[currentMonthIndex] ? months[currentMonthIndex] : months[0],
     [months, currentMonthIndex]
   );
+  // Open on the current calendar month (or newest non-future), not the newest
+  // transaction month — future-dated items must not steal the default page.
+  const hasInitializedMonth = useRef(false);
+  const wasFiltered = useRef(!!data.filtered);
 
   useEffect(() => {
+    if (!months.length) return;
+
     if (data?.filtered) {
-      const index = Object.keys(months).find(
-        // @ts-expect-error
-        (key: string) => months[key] === currentMonth
-      );
-      setCurrentMonthIndex(parseInt(index as string));
-    } else {
-      setCurrentMonthIndex(0);
+      const index = months.indexOf(currentMonth);
+      if (index >= 0) setCurrentMonthIndex(index);
+      wasFiltered.current = true;
+      return;
     }
-  }, [data.filtered]);
+
+    const shouldDefault = !hasInitializedMonth.current || wasFiltered.current;
+    if (shouldDefault) {
+      const host = budgetHostMonth(months, new Date());
+      const index = host ? months.indexOf(host) : 0;
+      setCurrentMonthIndex(index >= 0 ? index : 0);
+      hasInitializedMonth.current = true;
+    }
+    wasFiltered.current = false;
+  }, [data.filtered, months]);
 
   return (
     <div style={{ overflowX: 'hidden', width: '100%' }}>
