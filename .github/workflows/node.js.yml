@@ -1,50 +1,91 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+# Build the expenses PWA and publish it to the `prod` branch (GitHub Pages).
+# Yarn is cached. After the prod push, wait until the Pages build for that
+# commit reports status "built", then send the deploy email.
 
 name: Node.js CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [20.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
-
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v3
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v5
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 20
+          cache: yarn
+          cache-dependency-path: expenses/yarn.lock
+
+      - name: Install
+        working-directory: expenses
+        run: yarn install --frozen-lockfile --prefer-offline
+
       - name: Build
-        run: cd expenses && CI=false && yarn && yarn build && cp home/index.html ../404.html && mv home/* .
+        working-directory: expenses
+        run: yarn build && cp home/index.html ../404.html && mv home/* .
+
       - name: Deploy
         run: |
-          LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
-          git checkout -b prod
-          git fetch origin
-          git branch -u origin/prod
-          git status
+          {
+            echo 'LAST_COMMIT_MSG<<EOF'
+            git log -1 --pretty=%B
+            echo 'EOF'
+          } >> "$GITHUB_ENV"
+          git config user.name "$user_name"
+          git config user.email "$user_email"
+          git checkout -B prod
           date > date.txt
-          git config --global user.name $user_name
-          git config --global user.email $user_email
-          git add .
+          git add -A
           git commit -m "Push built application"
           git push -f origin prod
-          sleep 50s
-          node expenses/sendEmail.js "$LAST_COMMIT_MSG"
         env:
-          user_name: 'github-actions[bot]'
-          user_email: 'github-actions[bot]@users.noreply.github.com'
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
           github_token: ${{ secrets.ACTIONS_DEPLOY_ACCESS_TOKEN }}
           repository: ${{ github.repository }}
+
+      - name: Wait for GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          COMMIT=$(git rev-parse HEAD)
+          echo "Waiting for Pages build of ${COMMIT}"
+          i=0
+          while [ "$i" -lt 36 ]; do
+            i=$((i + 1))
+            payload=$(gh api "repos/${GITHUB_REPOSITORY}/pages/builds/latest")
+            status=$(printf '%s' "$payload" | jq -r .status)
+            sha=$(printf '%s' "$payload" | jq -r .commit)
+            echo "try ${i}: status=${status} commit=${sha}"
+            if [ "$sha" = "$COMMIT" ]; then
+              if [ "$status" = "built" ]; then
+                echo "GitHub Pages is live"
+                exit 0
+              fi
+              if [ "$status" = "errored" ]; then
+                echo "GitHub Pages build failed"
+                exit 1
+              fi
+            fi
+            sleep 5
+          done
+          echo "Timed out waiting for GitHub Pages (3 minutes)"
+          exit 1
+
+      - name: Email
+        run: node expenses/sendEmail.js "$LAST_COMMIT_MSG"
+        env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}

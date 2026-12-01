@@ -12,10 +12,12 @@ GitHub Pages user site. The product that matters is the React PWA in `expenses/`
 On every **push to `master`**, `.github/workflows/node.js.yml` does:
 
 ```
-cd expenses && yarn && yarn build
+cd expenses && yarn install --frozen-lockfile && yarn build
 cp home/index.html ../404.html && mv home/* .
 force-push the result to origin/prod
 ```
+
+Yarn is cached via `setup-node`. After the `prod` push, CI polls the GitHub Pages builds API until that commit is `built`, then sends the deploy email.
 
 Source on `master` → CI build → `prod` → live. The agent does not deploy; merging/pushing to `master` does.
 
