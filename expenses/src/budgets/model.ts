@@ -31,6 +31,22 @@ export const budgetHostMonth = (labels: string[], today: Date) => {
   return best?.label;
 };
 
+/**
+ * Homepage pager index. Newest-first `labels` from groupedData.
+ * Unfiltered: current calendar month (or newest non-future).
+ * Filtered: last available month in that set (index 0).
+ */
+export const homeMonthIndex = (
+  labels: string[],
+  filtered: boolean,
+  today: Date = new Date()
+) => {
+  if (!labels.length || filtered) return 0;
+  const host = budgetHostMonth(labels, today);
+  const index = host ? labels.indexOf(host) : 0;
+  return index >= 0 ? index : 0;
+};
+
 /** Share of the current month that has elapsed, counting today as spent. */
 export const monthPace = (today: string) => {
   const [year, month, day] = today.split('-').map(Number);

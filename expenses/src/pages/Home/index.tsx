@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useLayoutEffect, useState, useMemo, useRef } from 'react';
 import { useNotification } from '../../context';
 import { deleteNode, fetchData } from '../../utils/utils';
 import Modal from '../../components/ui/Modal';
@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { TransactionOrIncomeItem } from '../../types/types';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
 import { useDataFetcher } from '../../hooks/useDataFetcher';
-import { budgetHostMonth } from '../../budgets/model';
+import { homeMonthIndex } from '../../budgets/model';
 
 const Home = () => {
   const showNotification = useNotification();
@@ -75,35 +75,47 @@ const Home = () => {
     () => items.groupedData ? Object.keys(items.groupedData) : [],
     [items.groupedData]
   );
+  const isFiltered = !!data.filtered;
+  const filterKey = `${data.category ?? ''}|${data.textFilter ?? ''}`;
   const [currentMonthIndex, setCurrentMonthIndex] = useState(0);
   const currentMonth = useMemo(
     () => months[currentMonthIndex] ? months[currentMonthIndex] : months[0],
     [months, currentMonthIndex]
   );
-  // Open on the current calendar month (or newest non-future), not the newest
-  // transaction month — future-dated items must not steal the default page.
-  const hasInitializedMonth = useRef(false);
-  const wasFiltered = useRef(!!data.filtered);
+  const initialized = useRef(false);
+  const prevFilterKey = useRef(filterKey);
+  const selectedMonth = useRef<string | undefined>(undefined);
 
-  useEffect(() => {
+  const goToIndex = (index: number, monthList = months) => {
+    setCurrentMonthIndex(index);
+    selectedMonth.current = monthList[index];
+  };
+
+  // First load / clear filters → current calendar month.
+  // Filter applied or changed → last available month in that set (index 0).
+  // Do not reuse the old index on a new months list (that shifts by -1).
+  useLayoutEffect(() => {
     if (!months.length) return;
 
-    if (data?.filtered) {
-      const index = months.indexOf(currentMonth);
-      if (index >= 0) setCurrentMonthIndex(index);
-      wasFiltered.current = true;
+    const filterChanged = prevFilterKey.current !== filterKey;
+    prevFilterKey.current = filterKey;
+
+    if (!initialized.current || filterChanged) {
+      goToIndex(homeMonthIndex(months, isFiltered));
+      initialized.current = true;
       return;
     }
 
-    const shouldDefault = !hasInitializedMonth.current || wasFiltered.current;
-    if (shouldDefault) {
-      const host = budgetHostMonth(months, new Date());
-      const index = host ? months.indexOf(host) : 0;
-      setCurrentMonthIndex(index >= 0 ? index : 0);
-      hasInitializedMonth.current = true;
+    const kept = selectedMonth.current;
+    if (kept) {
+      const index = months.indexOf(kept);
+      if (index >= 0) {
+        if (index !== currentMonthIndex) setCurrentMonthIndex(index);
+        return;
+      }
     }
-    wasFiltered.current = false;
-  }, [data.filtered, months]);
+    goToIndex(0);
+  }, [months, filterKey, isFiltered]);
 
   return (
     <div style={{ overflowX: 'hidden', width: '100%' }}>
@@ -168,13 +180,13 @@ const Home = () => {
           <div className="pager-navigation">
             <button
               disabled={!months[currentMonthIndex + 1]}
-              onClick={() => setCurrentMonthIndex(currentMonthIndex + 1)}
+              onClick={() => goToIndex(currentMonthIndex + 1)}
             >
               <ChevronLeft />
             </button>
             <button
               disabled={!months[currentMonthIndex - 1]}
-              onClick={() => setCurrentMonthIndex(currentMonthIndex - 1)}
+              onClick={() => goToIndex(currentMonthIndex - 1)}
             >
               <ChevronRight />
             </button>
