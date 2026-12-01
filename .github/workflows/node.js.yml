@@ -1,6 +1,6 @@
 # Build the expenses PWA and publish it to the `prod` branch (GitHub Pages).
-# Typical run was ~90s: ~14s yarn (no cache), ~5s Vite, then a 50s sleep after deploy.
-# Cache + no sleep should land around ~30–40s; later runs closer to ~25s once yarn cache hits.
+# Yarn is cached; the 50s sleep after the prod push is only so the deploy email
+# goes out after Pages has had time to pick up the new commit.
 
 name: Node.js CI
 
@@ -39,7 +39,11 @@ jobs:
       - name: Deploy
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: |
-          LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
+          {
+            echo 'LAST_COMMIT_MSG<<EOF'
+            git log -1 --pretty=%B
+            echo 'EOF'
+          } >> "$GITHUB_ENV"
           git config user.name "$user_name"
           git config user.email "$user_email"
           git checkout -B prod
@@ -47,12 +51,18 @@ jobs:
           git add -A
           git commit -m "Push built application"
           git push -f origin prod
-          node expenses/sendEmail.js "$LAST_COMMIT_MSG"
         env:
           user_name: github-actions[bot]
           user_email: github-actions[bot]@users.noreply.github.com
           github_token: ${{ secrets.ACTIONS_DEPLOY_ACCESS_TOKEN }}
           repository: ${{ github.repository }}
+
+      - name: Email after Pages has time to publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          sleep 50s
+          node expenses/sendEmail.js "$LAST_COMMIT_MSG"
+        env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
