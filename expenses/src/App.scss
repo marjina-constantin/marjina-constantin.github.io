@@ -1389,15 +1389,19 @@ input[type="date"] {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 100%;
+    width: 72px;
+    height: 72px;
     margin: 0 auto;
+    border-radius: 50%;
+    background: var(--surface-2);
+    box-shadow: var(--surface-highlight);
+    color: var(--text-secondary);
 
     svg {
-      width: 72px;
-      height: 72px;
-      fill: transparent;
-      stroke: rgba(255, 255, 255, 0.88);
-      stroke-width: 3.5px;
+      width: 34px;
+      height: 34px;
+      fill: none;
+      stroke: currentColor;
     }
 
     &.saved svg {
@@ -1405,9 +1409,12 @@ input[type="date"] {
     }
 
     @media (max-width: 640px) {
+      width: 64px;
+      height: 64px;
+
       svg {
-        width: 64px;
-        height: 64px;
+        width: 30px;
+        height: 30px;
       }
     }
   }
@@ -3320,14 +3327,12 @@ input[type="date"] {
 }
 
 @keyframes avatar-blink {
-  0% {
-    stroke: rgba(255, 255, 255, 0.88);
+  0%,
+  100% {
+    stroke: currentColor;
   }
   50% {
     stroke: var(--accent-color);
-  }
-  100% {
-    stroke: rgba(255, 255, 255, 0.88);
   }
 }
 

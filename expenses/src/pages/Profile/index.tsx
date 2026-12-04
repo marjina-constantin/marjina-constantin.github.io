@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CircleUser, Palette } from 'lucide-react';
+import { Palette, UserRound } from 'lucide-react';
 import {
   logout,
   useAuthDispatch,
@@ -92,7 +92,7 @@ const Profile = () => {
   return (
     <div className="user-page">
       <div className={blink ? 'user-avatar saved' : 'user-avatar'}>
-        <CircleUser />
+        <UserRound strokeWidth={1.75} />
       </div>
       <h3>{userDetails.current_user.name}</h3>
       <div className="user-settings">
