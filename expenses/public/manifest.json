@@ -36,14 +36,15 @@
   "screenshots": [
     {
       "src": "screenshots/desktop-screenshot.png",
-      "sizes": "1824x1085",
+      "sizes": "1440x900",
       "type": "image/png",
       "form_factor": "wide"
     },
     {
       "src": "screenshots/mobile-screenshot.png",
-      "sizes": "419x926",
-      "type": "image/png"
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow"
     }
   ],
   "start_url": "/expenses/",
