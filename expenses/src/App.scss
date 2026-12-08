@@ -12,6 +12,13 @@ $border-radius-sm: 8px; // Small elements (tags, small buttons)
 $border-radius-md: 12px; // Medium elements (buttons, inputs, modals) - most common
 $border-radius-lg: 16px; // Large elements (cards, containers)
 
+// Soft-rect corners: same token sizes, fuller squircle curve where supported.
+// Do not use on true circles (50%/100%) or pills (999px) — leave those round.
+@mixin radius($r) {
+  border-radius: $r;
+  corner-shape: squircle;
+}
+
 :root {
   // Motion System:
   // 01 Button press: sink to 95%, then spring back
@@ -299,7 +306,7 @@ button:not(:disabled),
 }
 
 input[type='submit'] {
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
 }
 
 .button {
@@ -307,7 +314,7 @@ input[type='submit'] {
   border: none;
   min-height: 40px;
   background: var(--accent-color);
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   color: #282a36;
 
   body:has(.has-gradient-accent) & {
@@ -324,7 +331,7 @@ input[type='submit'] {
     border: none;
     min-height: 40px;
     background: var(--accent-color);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     color: #282a36;
     width: 80%;
 
@@ -339,7 +346,7 @@ input[type='submit'] {
     border: 1px solid var(--surface-border-strong);
     min-height: 40px;
     background: var(--surface-1);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     color: var(--text-primary);
     padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
@@ -358,7 +365,7 @@ input[type='submit'] {
 .btn-outline {
   background: none;
   border: 1px solid var(--accent-color);
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   color: var(--text-primary);
   font-weight: bold;
   min-height: 40px;
@@ -791,7 +798,7 @@ input[type="date"] {
       padding: 2em;
       background: var(--bg-color);
       border: 1px solid rgba(255, 255, 255, 0.045);
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       outline: none;
       animation: modalCardExpand 350ms var(--ease-out-expo) forwards;
 
@@ -825,7 +832,7 @@ input[type="date"] {
     justify-content: center;
     padding: 0;
     border: none;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -852,7 +859,7 @@ input[type="date"] {
     gap: 0.85rem;
     margin-bottom: 1.25rem;
     padding: 0.9rem 1rem;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: rgba(255, 255, 255, 0.07);
   }
 
@@ -910,7 +917,7 @@ input[type="date"] {
     width: 100%;
     min-height: 42px;
     border: none;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: #8c4d47;
     color: #f6ecea;
     font-weight: 600;
@@ -950,7 +957,7 @@ input[type="date"] {
     background: var(--surface-1);
     border: 1px solid var(--surface-border-strong);
     box-shadow: var(--surface-highlight);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     color: var(--accent-color);
     cursor: pointer;
 
@@ -970,7 +977,7 @@ input[type="date"] {
     background: var(--surface-1);
     border: 1px solid var(--surface-border-strong);
     box-shadow: var(--surface-highlight);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     padding: 0 0.75rem;
     height: 40px;
     min-width: 200px;
@@ -1026,7 +1033,7 @@ input[type="date"] {
     background: var(--surface-1);
     border: 1px solid var(--surface-border-strong);
     box-shadow: var(--surface-highlight);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     padding: 0 2.5rem 0 0.75rem;
     height: 40px;
     color: var(--text-primary);
@@ -1073,7 +1080,7 @@ input[type="date"] {
     background: var(--surface-1);
     border: 1px solid var(--surface-border-strong);
     box-shadow: var(--surface-highlight);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     padding: 0 1rem;
     height: 40px;
     color: var(--text-primary);
@@ -1103,7 +1110,7 @@ input[type="date"] {
   &__tag {
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     padding: 0.4rem 0.75rem;
     color: var(--text-primary);
     font-size: 0.875rem;
@@ -1273,7 +1280,7 @@ input[type="date"] {
       padding: 0.55rem 0.75rem 0.55rem 0.55rem;
       background: #2a3444;
       border: none;
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       text-align: left;
       box-sizing: border-box;
 
@@ -1284,7 +1291,7 @@ input[type="date"] {
         width: 2rem;
         height: 2rem;
         flex-shrink: 0;
-        border-radius: $border-radius-sm;
+        @include radius($border-radius-sm);
         background: #8c4d47;
         color: #f6ecea;
       }
@@ -1308,7 +1315,7 @@ input[type="date"] {
       min-height: 48px;
       padding: 0.75rem 1rem;
       border: none;
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       background: var(--accent-color);
       color: #0c1424;
       font-size: 0.95rem;
@@ -1435,7 +1442,7 @@ input[type="date"] {
       gap: 1rem;
       width: 100%;
       padding: 0.75rem 0.9rem;
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       background: var(--surface-1);
       border: 1px solid var(--surface-border);
       box-shadow: var(--surface-highlight);
@@ -1515,7 +1522,7 @@ input[type="date"] {
       gap: 0.5rem;
       padding: 0.75rem 0.5rem;
       border: 1px solid var(--surface-border);
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       background: var(--surface-1);
       box-shadow: var(--surface-highlight);
       cursor: pointer;
@@ -1537,7 +1544,7 @@ input[type="date"] {
       &__preview {
         width: 32px;
         height: 32px;
-        border-radius: 8px;
+        @include radius($border-radius-sm);
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
       }
 
@@ -1557,7 +1564,7 @@ input[type="date"] {
 
 .profile-section {
   width: 100%;
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   background: var(--surface-1);
   border: 1px solid var(--surface-border);
   box-shadow: var(--surface-highlight);
@@ -1591,7 +1598,7 @@ input[type="date"] {
     justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    @include radius($border-radius-sm);
     background: color-mix(in srgb, var(--accent-color) 14%, transparent);
     color: var(--accent-color);
   }
@@ -1941,7 +1948,7 @@ input[type="date"] {
   background: var(--surface-1);
   border: 1px solid var(--surface-border);
   box-shadow: var(--surface-highlight);
-  border-radius: $border-radius-lg;
+  @include radius($border-radius-lg);
   padding: 1rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -2233,7 +2240,7 @@ input[type="date"] {
         right: 0;
         bottom: 0;
         border: 2px solid var(--accent-color);
-        border-radius: $border-radius-lg;
+        @include radius($border-radius-lg);
         opacity: 0;
         animation: borderPulse 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         pointer-events: none;
@@ -2280,7 +2287,7 @@ input[type="date"] {
       bottom: 0;
       display: flex;
       align-items: center;
-      border-radius: $border-radius-lg;
+      @include radius($border-radius-lg);
       z-index: 0;
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -2298,7 +2305,7 @@ input[type="date"] {
         width: 2.5rem;
         height: 2.5rem;
         border: none;
-        border-radius: $border-radius-md;
+        @include radius($border-radius-md);
         color: rgba(255, 255, 255, 0.9);
         transition: background 0.2s ease, color 0.2s ease;
         z-index: 2;
@@ -2342,7 +2349,7 @@ input[type="date"] {
       background: var(--surface-1);
       border: 1px solid var(--surface-border);
       box-shadow: var(--surface-highlight);
-      border-radius: $border-radius-sm;
+      @include radius($border-radius-sm);
       padding: 0.5rem 1rem;
       color: var(--text-secondary);
       font-size: 0.875rem;
@@ -2379,7 +2386,7 @@ input[type="date"] {
     background: var(--surface-1);
     border: 1px solid var(--surface-border);
     box-shadow: var(--surface-highlight);
-    border-radius: $border-radius-lg;
+    @include radius($border-radius-lg);
     padding: 1rem;
     padding-right: 1.5rem;
     display: flex;
@@ -2455,7 +2462,7 @@ input[type="date"] {
       min-width: 2.5rem;
       background: var(--category-tint, rgba(255, 255, 255, 0.1));
       border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       padding: 0;
       flex-shrink: 0;
       color: var(--text-primary);
@@ -2494,7 +2501,7 @@ input[type="date"] {
       font-size: 0.75rem;
       font-weight: 500;
       padding: 0.3rem 0.55rem;
-      border-radius: $border-radius-sm;
+      @include radius($border-radius-sm);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
       z-index: 5;
       pointer-events: none;
@@ -2543,7 +2550,7 @@ input[type="date"] {
       width: 2.5rem;
       height: 2.5rem;
       border: none;
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       color: rgba(255, 255, 255, 0.9);
       cursor: pointer;
       transition:
@@ -2660,7 +2667,7 @@ input[type="date"] {
   align-items: center;
   gap: 0.5rem;
   padding: 0.375rem 0.75rem;
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   font-size: 0.75rem;
   font-weight: 500;
   transition: all 0.3s ease;
@@ -2724,7 +2731,7 @@ input[type="date"] {
     margin-left: 0.25rem;
     padding: 0.125rem 0.5rem;
     border: 1px solid currentColor;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -2831,7 +2838,7 @@ input[type="date"] {
   width: max-content;
   max-width: calc(100% - 2rem);
   padding: 0.55rem 0.75rem 0.55rem 0.55rem;
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   background: #2a3444;
   color: #f4f6f8;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -2844,7 +2851,7 @@ input[type="date"] {
     width: 2rem;
     height: 2rem;
     flex-shrink: 0;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: #2f6a4f;
 
     svg {
@@ -2931,7 +2938,7 @@ input[type="date"] {
   font-style: italic;
   background: rgba(255, 255, 255, 0.08);
   padding: 3px 8px;
-  border-radius: $border-radius-sm;
+  @include radius($border-radius-sm);
   display: inline-block;
   margin: 0 2px;
 }
@@ -2957,7 +2964,7 @@ input[type="date"] {
     pointer-events: auto;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     border: 1px solid var(--surface-border-strong);
     padding: 0;
     margin: 0 12px;
@@ -3499,7 +3506,7 @@ input[type="date"] {
 
     .ai-message__body {
       padding: 0.65rem 0.95rem;
-      border-radius: $border-radius-lg $border-radius-lg $border-radius-xs $border-radius-lg;
+      @include radius($border-radius-lg $border-radius-lg $border-radius-xs $border-radius-lg);
       background: color-mix(in srgb, var(--accent-color) 20%, transparent);
       color: #fff;
       white-space: pre-wrap;
@@ -3617,7 +3624,7 @@ input[type="date"] {
 .ai-debug {
   margin-top: 0.85rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   background: rgba(0, 0, 0, 0.28);
 
   &__header {
@@ -3673,7 +3680,7 @@ input[type="date"] {
     gap: 0.3rem;
     padding: 0.2rem 0.45rem;
     border: none;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: transparent;
     color: rgba(255, 255, 255, 0.5);
     font-size: 0.72rem;
@@ -3753,7 +3760,7 @@ input[type="date"] {
     flex: 1;
     min-width: 0;
     padding: 0.55rem 0.65rem;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: rgba(255, 255, 255, 0.04);
   }
 
@@ -3802,7 +3809,7 @@ input[type="date"] {
   &__human {
     margin: 0.5rem 0 0;
     padding: 0.5rem 0.6rem;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: color-mix(in srgb, var(--accent-color) 10%, transparent);
     color: rgba(255, 255, 255, 0.88);
     font-size: 0.8rem;
@@ -3849,7 +3856,7 @@ input[type="date"] {
   max-height: 280px;
   overflow: auto;
   padding: 0.5rem 0.55rem;
-  border-radius: $border-radius-sm;
+  @include radius($border-radius-sm);
   background: rgba(0, 0, 0, 0.28);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
   font-size: 0.72rem;
@@ -3915,7 +3922,7 @@ input[type="date"] {
   margin: 0.35rem 0 0.75rem;
   min-height: 220px;
   padding: 0.35rem 0.2rem 0.1rem;
-  border-radius: $border-radius-lg;
+  @include radius($border-radius-lg);
   background: rgba(255, 255, 255, 0.04);
 
   &--loading {
@@ -3987,7 +3994,7 @@ input[type="date"] {
 
   code {
     padding: 0.1rem 0.3rem;
-    border-radius: $border-radius-xs;
+    @include radius($border-radius-xs);
     background: rgba(255, 255, 255, 0.08);
     font-size: 0.85em;
   }
@@ -3999,7 +4006,7 @@ input[type="date"] {
   &__table {
     margin: 0.6rem 0;
     overflow-x: auto;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: rgba(255, 255, 255, 0.04);
   }
 
@@ -4042,7 +4049,7 @@ input[type="date"] {
   gap: 0.4rem;
   padding: 0.4rem;
   border: 1px solid var(--surface-border-strong);
-  border-radius: $border-radius-lg;
+  @include radius($border-radius-lg);
   background: rgba(26, 29, 46, 0.92);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
@@ -4150,7 +4157,7 @@ input[type="date"] {
   gap: 1rem;
   margin-top: 2rem;
   padding: 1.75rem 1.25rem;
-  border-radius: $border-radius-lg;
+  @include radius($border-radius-lg);
   background: rgba(255, 255, 255, 0.05);
   text-align: center;
 
@@ -4180,13 +4187,13 @@ input[type="date"] {
     grid-template-columns: 1fr 1fr;
     gap: 0.35rem;
     padding: 0.25rem;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: rgba(255, 255, 255, 0.04);
 
     button {
       height: 34px;
       border: 1px solid transparent;
-      border-radius: $border-radius-sm;
+      @include radius($border-radius-sm);
       background: transparent;
       color: rgba(255, 255, 255, 0.7);
       font-size: 0.85rem;
@@ -4220,7 +4227,7 @@ input[type="date"] {
     height: 40px;
     padding: 0 0.75rem;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: rgba(255, 255, 255, 0.07);
     color: #fff;
     font-size: 0.875rem;
@@ -4266,7 +4273,7 @@ input[type="date"] {
       height: 40px;
       padding: 0 0.75rem;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
       background: rgba(255, 255, 255, 0.07);
       color: #fff;
       font-size: 16px;
@@ -4333,7 +4340,7 @@ input[type="date"] {
     align-items: center;
     height: 40px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: rgba(255, 255, 255, 0.07);
     transition: border-color 0.2s ease;
 
@@ -4395,7 +4402,7 @@ input[type="date"] {
     height: 34px;
     padding: 0 0.6rem;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: rgba(255, 255, 255, 0.07);
     font-size: 0.875rem;
   }
@@ -4434,7 +4441,7 @@ input[type="date"] {
       gap: 0.2rem 0.6rem;
       margin: 0.4rem 0 0.2rem;
       padding: 0.5rem 0.6rem;
-      border-radius: $border-radius-sm;
+      @include radius($border-radius-sm);
       background: rgba(255, 255, 255, 0.04);
     }
 
@@ -4547,7 +4554,7 @@ $privacy-warn: #fde68a;
     display: block;
     padding: 0.75rem 0.85rem;
     border: 1px dashed rgba(255, 255, 255, 0.25);
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     background: rgba(0, 0, 0, 0.25);
     color: #fff;
     font-size: 0.9rem;
@@ -4571,7 +4578,7 @@ $privacy-warn: #fde68a;
   box-sizing: border-box;
   padding: 0.6rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   background: rgba(255, 255, 255, 0.06);
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
   font-size: 0.9rem;
@@ -4594,7 +4601,7 @@ $privacy-warn: #fde68a;
   gap: 0.5rem;
   min-height: 42px;
   border: 1px solid var(--accent-color);
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   background: transparent;
   color: var(--accent-color);
   font-weight: 600;
@@ -4617,7 +4624,7 @@ $privacy-warn: #fde68a;
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid rgba(251, 191, 36, 0.35);
-  border-radius: $border-radius-md;
+  @include radius($border-radius-md);
   background: rgba(251, 191, 36, 0.08);
   color: $privacy-warn;
   font-size: 0.82rem;
@@ -4654,7 +4661,7 @@ $privacy-warn: #fde68a;
   input {
     height: 40px;
     padding: 0 0.75rem;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -4889,7 +4896,7 @@ $privacy-warn: #fde68a;
   width: min(420px, calc(100vw - 1.5rem));
   padding: 1rem 1.1rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: $border-radius-lg;
+  @include radius($border-radius-lg);
   background: color-mix(in srgb, var(--bg-color) 88%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -4937,7 +4944,7 @@ $privacy-warn: #fde68a;
     display: inline-flex;
     padding: 0.3rem;
     border: none;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     background: transparent;
     color: rgba(255, 255, 255, 0.6);
 
@@ -5522,7 +5529,7 @@ $privacy-warn: #fde68a;
     margin: 0;
     width: 100%;
     padding: 0.7rem 0.9rem;
-    border-radius: $border-radius-md;
+    @include radius($border-radius-md);
     border: 1px solid rgba(252, 165, 165, 0.25);
     background: rgba(252, 165, 165, 0.1);
     color: $privacy-bad;
@@ -5578,7 +5585,7 @@ $budget-over: #ff8f8f;
   background: var(--surface-1);
   border: 1px solid var(--surface-border);
   box-shadow: var(--surface-highlight);
-  border-radius: $border-radius-lg;
+  @include radius($border-radius-lg);
   padding: 0.9rem 1rem 1rem;
   transition: border-color 0.35s var(--ease-out-expo);
 
@@ -5607,7 +5614,7 @@ $budget-over: #ff8f8f;
     &:focus-visible {
       outline: 2px solid var(--accent-color);
       outline-offset: 4px;
-      border-radius: $border-radius-md;
+      @include radius($border-radius-md);
     }
   }
 
@@ -5881,7 +5888,7 @@ $budget-over: #ff8f8f;
   &:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
-    border-radius: 12px;
+    @include radius($border-radius-md);
   }
 
   &__dial {
@@ -5973,7 +5980,7 @@ $budget-over: #ff8f8f;
     font-weight: 500;
     line-height: 1.3;
     padding: 0.45rem 0.65rem;
-    border-radius: $border-radius-sm;
+    @include radius($border-radius-sm);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     z-index: 6;
     pointer-events: none;
