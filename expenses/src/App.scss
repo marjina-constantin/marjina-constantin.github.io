@@ -273,7 +273,8 @@ button:hover {
 
 button:not(:disabled),
 .currency-row,
-[role='button'] {
+[role='button'],
+.category-picker__option {
   transition:
     transform 0.34s var(--ease-spring),
     background 0.2s ease,
@@ -598,6 +599,130 @@ input[type='submit'] {
       color: #ccc;
       text-align: left;
     }
+  }
+}
+
+.category-picker {
+  min-width: 0; // fieldsets default to min-content, which would stop the strip scrolling
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  &__list {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    // Bleeds into the form padding so tiles line up with the fields and fade past them
+    margin: 0 -1rem;
+    padding: 0.75rem 1rem 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 1rem calc(100% - 1rem),
+      transparent
+    );
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__option {
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+
+    // Invisible but full size, so it stays the tap target and validation anchor
+    input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    @include radius($border-radius-md);
+    background: var(--category-tint);
+    color: var(--text-primary);
+    // Press (sink + 340ms spring) lives on the option, same as buttons.
+    // Selected grows a little; 1.08 is enough without fighting the press.
+    transition:
+      transform 0.34s var(--ease-spring),
+      background 0.2s ease,
+      color 0.2s ease,
+      opacity 0.2s ease;
+
+    input:checked + & {
+      transform: translateY(-2px) scale(1.08);
+      background:
+        linear-gradient(var(--category-tint), var(--category-tint)),
+        linear-gradient(var(--category-tint), var(--category-tint));
+      color: #fff;
+    }
+
+    .category-picker__list:has(input:checked) input:not(:checked) + & {
+      opacity: 0.6;
+    }
+
+    input:focus-visible + & {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__caption {
+    text-align: left;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.4;
+    color: #ccc;
+    animation: category-caption-in 0.22s var(--ease-out-expo);
+  }
+
+  &.is-invalid &__caption {
+    color: #fca5a5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__icon,
+    &__caption {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes category-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

@@ -5,7 +5,7 @@ import {
   useData,
   useNotification,
 } from '../../context';
-import { categories } from '../../utils/constants';
+import CategoryPicker from './CategoryPicker';
 import { activeTags } from '../../tags/catalog';
 import { useTagCatalog } from '../../tags/store';
 import { notificationType } from '../../utils/constants';
@@ -206,18 +206,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           value={formState.field_date}
           onChange={handleChange}
         />
-        <select
-          required
+        <CategoryPicker
           name="field_category"
           value={formState.field_category}
           onChange={handleChange}
-        >
-          {categories.map((category, id) => (
-            <option key={id} value={category.value}>
-              {category.label}
-            </option>
-          ))}
-        </select>
+        />
         <textarea
           placeholder="Description"
           name="field_description"

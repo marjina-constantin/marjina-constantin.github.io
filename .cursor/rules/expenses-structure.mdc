@@ -17,7 +17,7 @@ Go straight here instead of wandering the GitHub Pages dump at repo root.
 | Offline / API | `utils/offlineAPI.ts`, `indexedDB.ts`, `syncService.ts` |
 | UI primitives | `components/ui/` (`StatCard`, `Modal`, `NumberDisplay`, `Notification`) |
 | Feature UI | `components/{transactions,income,charts,layout,privacy,ai,budgets,sync,profile}/` |
-| Pages | `pages/{Home,Charts,Income,AddTransaction,Profile,Login,Assistant}/` |
+| Pages | `pages/{Home,Charts,Income,Profile,Login,Assistant}/` |
 | Styles | **`App.scss` only** — CSS vars (`--accent-color`, `--bg-color`, `--surface-*`). No new CSS files, no CSS-in-JS |
 | Crypto / lock | `crypto/` + `components/privacy/` |
 | In-app AI | `ai/` — keys must not go in `VITE_*` |
