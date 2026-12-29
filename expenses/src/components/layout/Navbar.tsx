@@ -3,7 +3,6 @@ import { useAuthState } from '../../context';
 import {
   List,
   PieChart,
-  PlusCircle,
   Sparkles,
   TrendingUp,
   User,
@@ -29,11 +28,6 @@ export default function Navbar() {
         <li>
           <NavLink to="/expenses/charts">
             <PieChart />
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/expenses/add-transaction">
-            <PlusCircle />
           </NavLink>
         </li>
         <li>

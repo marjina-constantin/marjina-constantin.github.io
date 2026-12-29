@@ -2,7 +2,6 @@ import Charts from '../pages/Charts';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
 import Profile from '../pages/Profile';
-import AddTransaction from '../pages/AddTransaction';
 import Income from '../pages/Income';
 import LazyAssistant from '../pages/LazyAssistant';
 
@@ -25,11 +24,6 @@ const routes = [
   {
     path: '/expenses/user',
     component: Profile,
-    isPrivate: true,
-  },
-  {
-    path: '/expenses/add-transaction',
-    component: AddTransaction,
     isPrivate: true,
   },
   {

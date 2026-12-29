@@ -11,7 +11,7 @@ import { notificationType } from '../../utils/constants';
 import YearIncomeAverageTrend from '../../components/charts/YearIncomeAverageTrend';
 import TotalIncomeCount from '../../components/income/TotalIncomeCount';
 import { TransactionOrIncomeItem } from '../../types/types';
-import { ArrowUpCircle, TrendingUp } from 'lucide-react';
+import { ArrowUpCircle, Plus, TrendingUp } from 'lucide-react';
 import { useDataFetcher } from '../../hooks/useDataFetcher';
 
 const IncomeSources = React.lazy(
@@ -121,6 +121,7 @@ const Income = () => {
         }}
       >
         <IncomeForm
+          key={isNewModal ? 'add' : 'edit'}
           formType={!isNewModal ? 'edit' : 'add'}
           values={focusedItem}
           onSuccess={() => {
@@ -143,15 +144,6 @@ const Income = () => {
               <StatCard icon={<TrendingUp />} value={averageIncome} label="Average Income" />
             </div>
           )}
-
-          <div className="income-button-container">
-            <button
-              onClick={() => { setShowEditModal(true); setIsNewModal(true); }}
-              className="button-primary income-add-button"
-            >
-              Add new income
-            </button>
-          </div>
 
           {hasIncomeData && (
             <IncomeList
@@ -186,6 +178,18 @@ const Income = () => {
           </div>
         </>
       )}
+      <button
+        type="button"
+        className="page-add-btn"
+        onClick={() => {
+          setShowEditModal(true);
+          setIsNewModal(true);
+        }}
+        aria-label="Add income"
+        title="Add income"
+      >
+        <Plus size={20} strokeWidth={2.25} />
+      </button>
     </div>
   );
 };

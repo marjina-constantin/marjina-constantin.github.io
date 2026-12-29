@@ -1365,6 +1365,44 @@ input[type="date"] {
   }
 }
 
+.page-add-btn {
+  position: fixed;
+  right: 1.15rem;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  appearance: none;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-color);
+  color: #282a36;
+  box-shadow:
+    var(--glow-accent),
+    0 8px 22px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+
+  body:has(.has-gradient-accent) & {
+    background: var(--accent-gradient-color);
+    color: var(--bg-color);
+  }
+
+  @media (max-width: 640px) {
+    right: 1rem;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+body:has(.modal-window) .page-add-btn {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 // =============================================================================
 // PAGES - PROFILE / USER
 // =============================================================================
@@ -1777,19 +1815,6 @@ input[type="date"] {
       .table-wrapper {
         padding: 0;
       }
-    }
-  }
-
-  &-button-container {
-    padding: 0 1.5rem;
-    margin-bottom: 1.5rem;
-
-    .income-add-button {
-      width: 100% !important;
-    }
-
-    @media (max-width: 640px) {
-      padding: 0 1rem;
     }
   }
 }

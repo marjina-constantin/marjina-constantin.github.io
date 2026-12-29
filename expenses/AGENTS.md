@@ -16,7 +16,7 @@ API: `https://dev-expenses-api.pantheonsite.io` (Google login, then `JWT-Authori
 
 ## Layout (`src/`)
 
-- Pages: Home, Charts, Income, Add transaction, Profile, Assistant — `pages/`
+- Pages: Home, Charts, Income, Profile, Assistant — `pages/`
 - Routes: `config/routes.ts` (all prefixed `/expenses/...`)
 - Types: `types/types.ts`. Item: `{ id, dt, sum, type: 'transaction' | 'incomes', cat?, dsc?, cr, updated }`
 - Data: `GET /api/expenses` → IndexedDB → `processData` worker → `DataContext` (`context/`)

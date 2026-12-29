@@ -7,7 +7,7 @@ import TransactionForm from '../../components/transactions/TransactionForm';
 import TransactionList from '../../components/transactions/TransactionList';
 import Filters from '../../components/transactions/Filters';
 import { notificationType, categories } from '../../utils/constants';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { TransactionOrIncomeItem } from '../../types/types';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
 import { useDataFetcher } from '../../hooks/useDataFetcher';
@@ -17,7 +17,8 @@ const Home = () => {
   const showNotification = useNotification();
   const { data, dataDispatch, token, dispatch, noData, loading } = useDataFetcher();
   const [showDeleteModal, setShowDeleteModal] = useState<string | false>(false);
-  const [showEditModal, setShowEditModal] = useState(false);
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [isNewModal, setIsNewModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const items = data.filtered || data;
@@ -40,7 +41,13 @@ const Home = () => {
       field_category: item.cat,
       field_description: item.dsc,
     });
-    setShowEditModal(true);
+    setIsNewModal(false);
+    setShowFormModal(true);
+  };
+
+  const handleAdd = () => {
+    setIsNewModal(true);
+    setShowFormModal(true);
   };
 
   const confirmDelete = (id: string | false) => {
@@ -135,17 +142,20 @@ const Home = () => {
         })()}
       />
       <Modal
-        show={showEditModal}
+        show={showFormModal}
         onClose={(e) => {
           e.preventDefault();
-          setShowEditModal(false);
+          setShowFormModal(false);
+          setIsNewModal(false);
         }}
       >
         <TransactionForm
-          formType="edit"
-          values={focusedItem}
+          key={isNewModal ? 'add' : 'edit'}
+          formType={isNewModal ? 'add' : 'edit'}
+          values={isNewModal ? null : focusedItem}
           onSuccess={() => {
-            setShowEditModal(false);
+            setShowFormModal(false);
+            setIsNewModal(false);
             // Refetch in background - use setTimeout to avoid blocking UI
             setTimeout(() => {
               fetchData(
@@ -193,6 +203,15 @@ const Home = () => {
           </div>
         </>
       )}
+      <button
+        type="button"
+        className="page-add-btn"
+        onClick={handleAdd}
+        aria-label="Add expense"
+        title="Add expense"
+      >
+        <Plus size={20} strokeWidth={2.25} />
+      </button>
     </div>
   );
 };
