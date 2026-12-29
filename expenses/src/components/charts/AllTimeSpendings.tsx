@@ -78,7 +78,10 @@ export default function AllTimeSpendings() {
     <>
       <HighchartsReact highcharts={Highcharts} options={allTimeSpendings} />
       <div className="average-spending">
-        Total spent: {parseFloat(items.totalSpent)?.toLocaleString()} {currency}{' '}
+        Total spent:{' '}
+        <span className="hideable-amount">
+          {parseFloat(items.totalSpent)?.toLocaleString()} {currency}
+        </span>{' '}
         in {timeDisplay}
       </div>
     </>

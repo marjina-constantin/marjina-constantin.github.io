@@ -2135,7 +2135,6 @@ html.hide-amounts {
   .transaction-price,
   .confirm-delete__amount,
   .hideable-amount,
-  .highcharts-yaxis-labels,
   .highcharts-tooltip {
     filter: blur(5.5px) brightness(1.35);
     -webkit-mask-image:
@@ -2150,6 +2149,12 @@ html.hide-amounts {
     mask-position: 0 0, 1.3px 0.9px;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  // SVG labels ignore CSS mask, so hide axis values and column totals outright.
+  .highcharts-yaxis-labels,
+  .highcharts-stack-labels {
+    opacity: 0;
   }
 }
 
