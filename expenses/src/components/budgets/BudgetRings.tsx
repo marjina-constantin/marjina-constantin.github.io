@@ -138,10 +138,10 @@ const Ring: React.FC<{
         {tip && (
           <span className="budget-ring__tip" role="status">
             <strong>{ring.label}</strong>
-            <span>
+            <span className="hideable-amount">
               {formatNumber(ring.spent)} of {formatNumber(ring.budget)}
             </span>
-            <span className="budget-ring__tip-left">{remainingText(ring.left)}</span>
+            <span className="budget-ring__tip-left hideable-amount">{remainingText(ring.left)}</span>
           </span>
         )}
       </span>
@@ -277,7 +277,7 @@ const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
             <span className="budget-card__title">{titleMonth} budgets</span>
             {rings.length > 0 ? (
               <span className="budget-card__meta">
-                <span>
+                <span className="hideable-amount">
                   <strong>{formatNumber(summary.spent)}</strong> of {formatNumber(summary.budget)}
                 </span>
                 {summary.over > 0 && (
@@ -366,9 +366,13 @@ const BudgetRings: React.FC<{ monthLabel?: string }> = ({ monthLabel }) => {
                 {unbudgeted.length > 0 && (
                   <p className="budget-card__extra">
                     No history yet:{' '}
-                    {unbudgeted
-                      .map((entry) => `${entry.label} ${formatNumber(entry.spent)}`)
-                      .join(', ')}
+                    {unbudgeted.map((entry, index) => (
+                      <React.Fragment key={entry.label}>
+                        {index > 0 ? ', ' : ''}
+                        {entry.label}{' '}
+                        <span className="hideable-amount">{formatNumber(entry.spent)}</span>
+                      </React.Fragment>
+                    ))}
                   </p>
                 )}
               </>

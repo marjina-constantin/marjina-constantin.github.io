@@ -85,7 +85,10 @@ export default function MonthlyAverage() {
         }}>
           <p>See how much of your life you trade for each expense category</p>
           <p style={{ fontStyle: 'italic', marginTop: '0.25rem' }}>
-            Based on your hourly after-tax wage: {formatNumber(hourlyWage)} {currency}/hour
+            Based on your hourly after-tax wage:{' '}
+            <span className="hideable-amount">
+              {formatNumber(hourlyWage)} {currency}/hour
+            </span>
           </p>
         </div>
       )}
@@ -114,11 +117,15 @@ export default function MonthlyAverage() {
             <tr key={key}>
               <td>{item.name}</td>
               <td>
-                {formatNumber(item.y / monthsPassed)} {currency} / month
+                <span className="hideable-amount">
+                  {formatNumber(item.y / monthsPassed)} {currency} / month
+                </span>
               </td>
               {showTrueCost && (
                 <td>
-                  {formatNumber((item as any).hoursOfWork || 0)} hours
+                  <span className="hideable-amount">
+                    {formatNumber((item as any).hoursOfWork || 0)} hours
+                  </span>
                 </td>
               )}
             </tr>
@@ -126,7 +133,10 @@ export default function MonthlyAverage() {
         </tbody>
       </table>
       <div className="average-spending">
-        Average spending per month: {formatNumber(monthlyAverage)} {currency}
+        Average spending per month:{' '}
+        <span className="hideable-amount">
+          {formatNumber(monthlyAverage)} {currency}
+        </span>
       </div>
       {showTrueCost && (
         <div style={{ 
@@ -136,7 +146,17 @@ export default function MonthlyAverage() {
           fontStyle: 'italic',
           marginTop: '0.5rem'
         }}>
-          <p>This table shows you exactly how much of your life you traded for each expense. Use it to identify areas where you might want to reduce spending. Total hours per month: {formatNumber(trueCostTotals.totalHoursOfWork)} hours of {formatNumber(hoursPerMonth)} worked per month.</p>
+          <p>
+            This table shows you exactly how much of your life you traded for each
+            expense. Use it to identify areas where you might want to reduce
+            spending. Total hours per month:{' '}
+            <span className="hideable-amount">
+              {formatNumber(trueCostTotals.totalHoursOfWork)}
+            </span>{' '}
+            hours of{' '}
+            <span className="hideable-amount">{formatNumber(hoursPerMonth)}</span>{' '}
+            worked per month.
+          </p>
         </div>
       )}
     </>

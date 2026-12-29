@@ -26,4 +26,3 @@ const StatCard: React.FC<StatCardProps> = memo(
 StatCard.displayName = 'StatCard';
 
 export default StatCard;
-

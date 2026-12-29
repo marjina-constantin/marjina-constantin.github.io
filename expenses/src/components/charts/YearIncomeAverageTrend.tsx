@@ -110,7 +110,12 @@ export default function YearIncomeAverageTrend() {
     } else {
       color = percent >= 0 ? '#4ade80' : '#f87171'; // Normal for income
     }
-    return <span style={{ color }}> ({sign}{formatNumber(percent)}%)</span>;
+    return (
+      <span className="hideable-amount" style={{ color }}>
+        {' '}
+        ({sign}{formatNumber(percent)}%)
+      </span>
+    );
   };
   
   return (
@@ -189,6 +194,7 @@ export default function YearIncomeAverageTrend() {
                   <td>{year}</td>
                   <td>
                     <span
+                      className="hideable-amount"
                       onClick={() => toggleCell(incomeCellId)}
                       style={{
                         cursor: 'pointer',
@@ -203,6 +209,7 @@ export default function YearIncomeAverageTrend() {
                     <>
                       <td>
                         <span
+                          className="hideable-amount"
                           onClick={() => toggleCell(spentCellId)}
                           style={{
                             cursor: 'pointer',
@@ -215,6 +222,7 @@ export default function YearIncomeAverageTrend() {
                       </td>
                       <td>
                         <span
+                          className="hideable-amount"
                           onClick={() => toggleCell(savingsCellId)}
                           style={{
                             cursor: 'pointer',
@@ -235,17 +243,23 @@ export default function YearIncomeAverageTrend() {
             <tr>
               <td>Total</td>
               <td>
-                {formatNumber(sumIncome)} {currency}
+                <span className="hideable-amount">
+                  {formatNumber(sumIncome)} {currency}
+                </span>
               </td>
               {!hasActiveFilters && (
                 <>
                   <td>
-                    {formatNumber(totalSpent)} {currency}
+                    <span className="hideable-amount">
+                      {formatNumber(totalSpent)} {currency}
+                    </span>
                   </td>
                   <td>
-                    {formatNumber(sumDiff)} {currency} (
-                    {formatNumber((totalSpent / sumIncome - 1) * -100)}
-                    %)
+                    <span className="hideable-amount">
+                      {formatNumber(sumDiff)} {currency} (
+                      {formatNumber((totalSpent / sumIncome - 1) * -100)}
+                      %)
+                    </span>
                   </td>
                 </>
               )}

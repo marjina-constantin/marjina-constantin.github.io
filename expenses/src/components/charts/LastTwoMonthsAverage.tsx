@@ -51,7 +51,9 @@ export default function LastTwoMonthsAverage() {
         }}
       >
         Average spending for the last {daysPeriod} days:{' '}
-        {formatNumber(periodTotal / Math.ceil(daysDiff))} {currency} / day
+        <span className="hideable-amount">
+          {formatNumber(periodTotal / Math.ceil(daysDiff))} {currency} / day
+        </span>
       </span>
       <p className="chart-caption">
         Tap to change the period.

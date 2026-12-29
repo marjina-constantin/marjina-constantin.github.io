@@ -57,7 +57,9 @@ export default function YearAverageTrend() {
               <tr key={key}>
                 <td>{item[0]}</td>
                 <td>
-                  {formatNumber(item[1])} {currency}
+                  <span className="hideable-amount">
+                    {formatNumber(item[1])} {currency}
+                  </span>
                 </td>
               </tr>
             );

@@ -17,6 +17,7 @@ import AppPullToRefresh from './components/layout/AppPullToRefresh';
 import React, { useEffect, useRef } from 'react';
 import routes from './config/routes';
 import Navbar from './components/layout/Navbar';
+import HideAmountsToggle from './components/privacy/HideAmountsToggle';
 import SyncStatusIndicator from './components/sync/SyncStatusIndicator';
 import { setupNetworkListener } from './utils/syncService';
 import { AuthState } from './types/types';
@@ -123,6 +124,7 @@ const AppShell: React.FC = () => {
     <>
       <SyncSetup />
       <SyncStatusIndicator />
+      <HideAmountsToggle />
       <MigrationProgress />
       <Navbar />
 
