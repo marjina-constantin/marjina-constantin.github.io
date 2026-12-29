@@ -44,6 +44,7 @@ const Income = () => {
       field_amount: item.sum,
       field_description: item.dsc,
     });
+    setIsNewModal(false);
     setShowEditModal(true);
   };
 
@@ -117,7 +118,6 @@ const Income = () => {
         onClose={(e) => {
           e.preventDefault();
           setShowEditModal(false);
-          setIsNewModal(false);
         }}
       >
         <IncomeForm
@@ -126,7 +126,6 @@ const Income = () => {
           values={focusedItem}
           onSuccess={() => {
             setShowEditModal(false);
-            setIsNewModal(false);
             fetchData(token, dataDispatch, dispatch);
           }}
         />
@@ -182,8 +181,8 @@ const Income = () => {
         type="button"
         className="page-add-btn"
         onClick={() => {
-          setShowEditModal(true);
           setIsNewModal(true);
+          setShowEditModal(true);
         }}
         aria-label="Add income"
         title="Add income"

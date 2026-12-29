@@ -146,7 +146,6 @@ const Home = () => {
         onClose={(e) => {
           e.preventDefault();
           setShowFormModal(false);
-          setIsNewModal(false);
         }}
       >
         <TransactionForm
@@ -155,7 +154,6 @@ const Home = () => {
           values={isNewModal ? null : focusedItem}
           onSuccess={() => {
             setShowFormModal(false);
-            setIsNewModal(false);
             // Refetch in background - use setTimeout to avoid blocking UI
             setTimeout(() => {
               fetchData(
