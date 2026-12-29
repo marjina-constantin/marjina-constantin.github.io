@@ -22,6 +22,13 @@ export default function Modal({ show, onClose, children }: ModalProps) {
   // Callers often pass an inline onClose; depending on it would re-run the focus effect on every render.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // Keep the last open body on screen while the close animation runs.
+  // Callers often reset add/edit mode in the same close handler, which
+  // would otherwise flash the other title as the card leaves.
+  const contentRef = useRef(children);
+  if (show) {
+    contentRef.current = children;
+  }
   const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>(
     show ? 'open' : 'closed'
   );
@@ -123,7 +130,7 @@ export default function Modal({ show, onClose, children }: ModalProps) {
         >
           <X size={18} strokeWidth={1.75} />
         </button>
-        {children}
+        {contentRef.current}
       </div>
     </div>
   );
