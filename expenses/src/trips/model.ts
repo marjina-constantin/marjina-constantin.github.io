@@ -5,10 +5,14 @@ export interface Trip {
   id: string;
   name: string;
   countries: string[];
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD — days you were actually travelling. Per-day cost uses these. */
   start: string;
   /** null while the trip is active. */
   end: string | null;
+  /** Expense window start. Defaults to `start`. Wider than the trip to catch lodging booked early. */
+  from?: string;
+  /** Expense window end. Defaults to `end`. */
+  to?: string;
   budget?: number;
   updated: number;
   /** Kept as a marker, so another device doesn't bring the trip back. */
@@ -16,8 +20,6 @@ export interface Trip {
 }
 
 export const TRAVEL_CATEGORY = '11';
-/** Housing and utilities are paid from anywhere, so they rarely belong to a trip. */
-const HOME_CATEGORIES = ['6', '10'];
 const DAY_MS = 86400000;
 
 export const newTripId = () =>
@@ -55,6 +57,18 @@ export const visibleTrips = (trips: Trip[]) =>
 
 export const coversDay = (trip: Trip, day: string) =>
   !trip.deleted && trip.start <= day && (!trip.end || day <= trip.end);
+
+export const spendStart = (trip: Trip) => trip.from || trip.start;
+export const spendEnd = (trip: Trip) => trip.to || trip.end || null;
+
+/** Day falls in the expense window (lodging paid before you leave, etc.). */
+export const coversSpendDay = (trip: Trip, day: string) => {
+  const until = spendEnd(trip);
+  return !trip.deleted && spendStart(trip) <= day && (!until || day <= until);
+};
+
+export const hasSpendRange = (trip: Trip) =>
+  spendStart(trip) !== trip.start || spendEnd(trip) !== trip.end;
 
 /** The trip going on today. A planned one with a known end counts too. */
 export const activeTrip = (trips: Trip[], today = localToday()) =>
@@ -149,8 +163,9 @@ const recurringKey = (item: TransactionOrIncomeItem) => {
 };
 
 /**
- * Expenses to choose from: everything dated inside the trip, plus what is already in it.
- * Expenses of another existing trip are left out.
+ * Expenses in the spend window, plus whatever is already on the trip.
+ * During the actual trip days only Travel is offered; before/after, any category
+ * (lodging, tickets). Expenses of another existing trip are left out.
  */
 export const tripCandidates = (
   raw: TransactionOrIncomeItem[],
@@ -165,15 +180,19 @@ export const tripCandidates = (
       if (item.type !== 'transaction') return false;
       const current = item.loc?.trip;
       if (current === trip.id) return true;
-      return !(current && known.has(current)) && coversDay(trip, dayOf(item));
+      if (current && known.has(current)) return false;
+      const day = dayOf(item);
+      if (coversDay(trip, day)) return item.cat === TRAVEL_CATEGORY;
+      return coversSpendDay(trip, day);
     })
     .map((item) => ({
       item,
-      // Once a trip has expenses, whatever is outside was left out on purpose.
+      // Travel during the trip is pre-checked on a new trip. Lodging around it is not.
       checked:
         item.loc?.trip === trip.id ||
         (!alreadyFilled &&
-          !HOME_CATEGORIES.includes(item.cat || '') &&
+          item.cat === TRAVEL_CATEGORY &&
+          coversDay(trip, dayOf(item)) &&
           !recurring.has(recurringKey(item))),
     }))
     .sort((a, b) => dayOf(a.item).localeCompare(dayOf(b.item)));

@@ -129,7 +129,7 @@ const TripPicker = ({ trip, onDone }: { trip: Trip; onDone: () => void }) => {
           </button>
         </>
       ) : (
-        <p>No expenses in this period.</p>
+        <p>No expenses in this range.</p>
       )}
     </div>
   );

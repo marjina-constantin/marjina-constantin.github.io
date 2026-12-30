@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ItemLocation, LOCATION_FIELD, locationText, parseLocation } from './model';
 import { getAutoLocation, isPermissionDenied, locate, recentLocation } from './position';
-import { activeTrip, coversDay, visibleTrips } from '../trips/model';
+import { activeTrip, coversDay, coversSpendDay, visibleTrips } from '../trips/model';
 import { placeOf, withTrip } from '../trips/assign';
 import { useTrips } from '../trips/store';
 
@@ -78,7 +78,7 @@ export function useItemLocation({ isNew, date, initial, withTrips = false }: Ite
   const tripOptions = useMemo(
     () =>
       withTrips
-        ? visibleTrips(trips).filter((trip) => coversDay(trip, date) || trip.id === initialTrip)
+        ? visibleTrips(trips).filter((trip) => coversSpendDay(trip, date) || trip.id === initialTrip)
         : [],
     [withTrips, trips, date, initialTrip]
   );

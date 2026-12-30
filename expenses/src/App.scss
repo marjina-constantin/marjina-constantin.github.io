@@ -4903,6 +4903,15 @@ html.hide-amounts {
 .trip-form {
   text-align: left;
 
+  &__group {
+    margin: 0.35rem 0 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
   &__label {
     display: block;
     font-size: 0.8rem;

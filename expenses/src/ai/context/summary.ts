@@ -1,5 +1,5 @@
 import { countryName } from '../../location/geo';
-import { Trip } from '../../trips/model';
+import { Trip, spendEnd, spendStart } from '../../trips/model';
 import { categories } from '../../utils/constants';
 import { extractHashtags } from '../../utils/utils';
 import { AI_LIMITS } from '../config';
@@ -137,10 +137,12 @@ export const buildDataSummary = (
     }
     if (trips.length) {
       lines.push(
-        'TRIPS id|name|start|end|budget|items|spent',
+        'TRIPS id|name|start|end|spendFrom|spendTo|budget|items|spent',
         ...trips.map((trip) => {
           const spend = tripSpend.get(trip.id) || { count: 0, total: 0 };
-          return `${trip.id}|${trip.name}|${trip.start}|${trip.end || 'active'}|${
+          const from = spendStart(trip) !== trip.start ? spendStart(trip) : '';
+          const to = spendEnd(trip) !== trip.end ? spendEnd(trip) || '' : '';
+          return `${trip.id}|${trip.name}|${trip.start}|${trip.end || 'active'}|${from}|${to}|${
             trip.budget ?? ''
           }|${spend.count}|${whole(spend.total)}`;
         })

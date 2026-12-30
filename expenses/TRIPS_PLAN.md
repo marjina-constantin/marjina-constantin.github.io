@@ -64,11 +64,12 @@ De ce nu hashtag: `extractHashtags` citește `#Romania 2027 cafea` ca un singur 
 ```json
 { "v": 1, "trips": [
   { "id": "t_k3f9", "name": "Romania Brașov 2027", "countries": ["RO"], "start": "2027-02-10",
-    "end": null, "budget": 6000, "updated": 1800000000000 }
+    "end": null, "from": "2027-01-27", "budget": 6000, "updated": 1800000000000 }
 ] }
 ```
 
 - `end: null` înseamnă trip activ. Un singur trip activ odată.
+- `start`/`end` sunt zilele de călătorie (cost pe zi). `from`/`to` sunt opționale: intervalul cheltuielilor (cazare plătită înainte). Lipsă = aceleași ca trip-ul.
 - Două device-uri: merge pe trip după `updated`. Ștergerea lasă un marcaj `deleted`, ca trip-ul să nu reapară.
 - La conturile blocate, valoarea e criptată cu aceeași cheie, cu AAD `exp:v1:<uid>:trips`.
 - `field_home_country` rămâne în clar.

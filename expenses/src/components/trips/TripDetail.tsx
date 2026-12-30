@@ -5,7 +5,7 @@ import {
   Edit,
   ListChecks,
   MapPin,
-  Plane,
+  Luggage,
   Trash2,
   TrendingUp,
   Wallet,
@@ -15,7 +15,16 @@ import { AuthState } from '../../types/types';
 import { categories, notificationType } from '../../utils/constants';
 import { deleteNode, fetchData, formatNumber } from '../../utils/utils';
 import { countryName } from '../../location/geo';
-import { Trip, dayOf, localToday, periodLabel, tripStats } from '../../trips/model';
+import {
+  Trip,
+  dayOf,
+  hasSpendRange,
+  localToday,
+  periodLabel,
+  spendEnd,
+  spendStart,
+  tripStats,
+} from '../../trips/model';
 import { deleteTrip } from '../../trips/store';
 import ConfirmDeleteModal from '../ui/ConfirmDeleteModal';
 import Modal from '../ui/Modal';
@@ -121,7 +130,7 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
         <div className="trip-card trip-hero">
           <div className="trip-hero__top">
             <span className="trip-tile trip-tile--accent">
-              <Plane size={18} strokeWidth={1.75} aria-hidden />
+              <Luggage size={18} strokeWidth={1.75} aria-hidden />
             </span>
             <h2>{trip.name}</h2>
             <button
@@ -149,6 +158,12 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
               {periodLabel(trip.start, trip.end)} · {stats.days} {stats.days === 1 ? 'day' : 'days'}
             </span>
           </div>
+          {hasSpendRange(trip) && (
+            <div className="trip-hero__line">
+              <Wallet size={15} aria-hidden />
+              <span>Expenses {periodLabel(spendStart(trip), spendEnd(trip))}</span>
+            </div>
+          )}
           {places && (
             <div className="trip-hero__line">
               <MapPin size={15} aria-hidden />
@@ -202,7 +217,7 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
             <h3>Delete this trip?</h3>
             <div className="confirm-delete__entry">
               <span className="trip-tile trip-tile--accent">
-                <Plane size={18} strokeWidth={1.75} aria-hidden />
+                <Luggage size={18} strokeWidth={1.75} aria-hidden />
               </span>
               <div className="confirm-delete__description">{trip.name}</div>
               <div className="confirm-delete__amount">{formatNumber(stats.total)}</div>

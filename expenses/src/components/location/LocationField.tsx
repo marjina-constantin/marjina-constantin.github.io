@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { LocateFixed, MapPin, Plane, X } from 'lucide-react';
+import { LocateFixed, Luggage, MapPin, X } from 'lucide-react';
 import { ItemLocation } from '../../location/model';
 import { City, citiesOf, countryName, countryOptions } from '../../location/geo';
 import {
@@ -33,7 +33,7 @@ export const TripChips = ({ state }: { state: ItemLocationState }) => {
             aria-pressed={selected}
             onClick={() => state.chooseTrip(selected ? null : trip.id)}
           >
-            <Plane size={14} aria-hidden />
+            <Luggage size={14} aria-hidden />
             <span>{trip.name}</span>
           </button>
         );

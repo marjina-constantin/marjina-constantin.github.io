@@ -17,6 +17,8 @@ const TripForm = ({ title, submitLabel = 'Save trip', initial = {}, onSaved }: T
   const [countries, setCountries] = useState<string[]>(initial.countries ?? []);
   const [start, setStart] = useState(initial.start ?? localToday());
   const [end, setEnd] = useState(initial.end ?? '');
+  const [from, setFrom] = useState(initial.from ?? initial.start ?? localToday());
+  const [to, setTo] = useState(initial.to ?? initial.end ?? '');
   const [budget, setBudget] = useState(initial.budget ? String(initial.budget) : '');
   // Follows the country and year until the user types a name.
   const [typedName, setTypedName] = useState<string | undefined>(initial.name);
@@ -27,6 +29,9 @@ const TripForm = ({ title, submitLabel = 'Save trip', initial = {}, onSaved }: T
     event.preventDefault();
     if (!name.trim()) return setError('Give the trip a name.');
     if (end && end < start) return setError('The trip ends before it starts.');
+    const spendFrom = from || start;
+    const spendTo = to || end;
+    if (spendTo && spendTo < spendFrom) return setError('The expense range ends before it starts.');
     const open = visibleTrips(trips).find((trip) => !trip.end && trip.id !== initial.id);
     if (!end && open) return setError(`"${open.name}" is still going. End it first, or set an end date.`);
 
@@ -37,6 +42,8 @@ const TripForm = ({ title, submitLabel = 'Save trip', initial = {}, onSaved }: T
       countries,
       start,
       end: end || null,
+      ...(spendFrom !== start ? { from: spendFrom } : {}),
+      ...(spendTo && spendTo !== (end || '') ? { to: spendTo } : {}),
       ...(amount > 0 ? { budget: amount } : {}),
       updated: 0,
     };
@@ -90,20 +97,43 @@ const TripForm = ({ title, submitLabel = 'Save trip', initial = {}, onSaved }: T
             </option>
           ))}
       </select>
+      <p className="trip-form__group">Trip dates</p>
       <label className="trip-form__label">
         First day
         <input
           type="date"
           required
           value={start}
-          onChange={(event) => setStart(event.target.value)}
+          onChange={(event) => {
+            const next = event.target.value;
+            if (from === start) setFrom(next);
+            setStart(next);
+          }}
         />
       </label>
       <label className="trip-form__label">
         Last day
-        <input type="date" value={end} onChange={(event) => setEnd(event.target.value)} />
+        <input
+          type="date"
+          value={end}
+          onChange={(event) => {
+            const next = event.target.value;
+            if (to === end) setTo(next);
+            setEnd(next);
+          }}
+        />
       </label>
-      <p className="trip-form__hint">Leave it empty if you don't know yet.</p>
+      <p className="trip-form__hint">When you were there. Leave last day empty if you don't know yet.</p>
+      <p className="trip-form__group">Expense dates</p>
+      <label className="trip-form__label">
+        From
+        <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+      </label>
+      <label className="trip-form__label">
+        Until
+        <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+      </label>
+      <p className="trip-form__hint">Lodging and tickets paid before or after. Same as the trip if you leave them.</p>
       <label className="trip-form__label">
         Budget (optional)
         <input

@@ -1,5 +1,5 @@
 import { countryName } from '../../location/geo';
-import { Trip, tripDays } from '../../trips/model';
+import { Trip, spendEnd, spendStart, tripDays } from '../../trips/model';
 import { monthNames } from '../../utils/constants';
 import { extractHashtags } from '../../utils/utils';
 import {
@@ -519,6 +519,8 @@ const tripSummary = ({ items, sharePlaces, trips }: ToolContext, args: Args) => 
     name: trip.name,
     start: trip.start,
     end: trip.end || 'active',
+    spendFrom: spendStart(trip) !== trip.start ? spendStart(trip) : undefined,
+    spendTo: spendEnd(trip) !== trip.end ? spendEnd(trip) : undefined,
     days,
     itemCount: expenses.length,
     spent,

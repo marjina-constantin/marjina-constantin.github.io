@@ -1,6 +1,6 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarDays, Globe, MapPin, Plane, Plus } from 'lucide-react';
+import { CalendarDays, Globe, Luggage, MapPin, Plus } from 'lucide-react';
 import { useDataFetcher } from '../../hooks/useDataFetcher';
 import { formatNumber } from '../../utils/utils';
 import { countryName } from '../../location/geo';
@@ -91,7 +91,7 @@ const Trips = () => {
             </Suspense>
           </div>
           <div className="stats-grid">
-            <StatCard icon={<Plane />} value={started.length} label="Trips" />
+            <StatCard icon={<Luggage />} value={started.length} label="Trips" />
             <StatCard
               icon={<CalendarDays />}
               value={started.reduce((sum, { stats }) => sum + stats.days, 0)}
@@ -114,7 +114,7 @@ const Trips = () => {
               onClick={() => setParams({ trip: trip.id })}
             >
               <div className="trip-card__top">
-                <Plane size={18} aria-hidden />
+                <Luggage size={18} aria-hidden />
                 <span className="trip-card__name">{trip.name}</span>
                 <span className="trip-card__total hideable-amount">{formatNumber(stats.total)}</span>
               </div>
