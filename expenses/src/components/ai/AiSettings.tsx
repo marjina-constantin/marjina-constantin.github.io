@@ -12,8 +12,10 @@ import {
   getAiUsage,
   getModelLimitLog,
   getShareDescriptions,
+  getSharePlaces,
   setAiLanguage,
   setShareDescriptions,
+  setSharePlaces,
 } from '../../ai/storage';
 import { AI_LANGUAGES, AI_MODELS, modelLabel } from '../../ai/config';
 import { ButtonSpinner } from '../ui/LoadingSpinner';
@@ -27,6 +29,7 @@ const AiSettings = () => {
   const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState(getShareDescriptions);
+  const [places, setPlaces] = useState(getSharePlaces);
   const [language, setLanguage] = useState(getAiLanguage);
   const [debug, setDebug] = useState(isAiDebugEnabled);
   const usage = getAiUsage();
@@ -185,6 +188,23 @@ const AiSettings = () => {
             onChange={(checked) => {
               setShareDescriptions(checked);
               setShare(checked);
+            }}
+          />
+        </div>
+
+        <div className="ai-settings__row">
+          <div className="ai-settings__copy">
+            <span id="ai-places-label">Share places with AI</span>
+            <span className="ai-settings__status">
+              City, country and trip name only. No GPS coordinates.
+            </span>
+          </div>
+          <ProfileSwitch
+            checked={places}
+            labelledBy="ai-places-label"
+            onChange={(checked) => {
+              setSharePlaces(checked);
+              setPlaces(checked);
             }}
           />
         </div>

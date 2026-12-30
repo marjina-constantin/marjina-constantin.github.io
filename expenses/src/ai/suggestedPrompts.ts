@@ -125,6 +125,13 @@ export const SUGGESTED_PROMPTS = [
   // Overview
   'Dă-mi o notă de la 1 la 10 pentru cum gestionez banii și explică de ce',
   'Ce tendință din cheltuielile mele ar trebui să mă îngrijoreze?',
+
+  // Places and trips
+  'Cât am cheltuit în fiecare țară?',
+  'În ce orașe las cei mai mulți bani?',
+  'Fă-mi un rezumat al ultimului trip',
+  'Compară cheltuielile pe trips',
+  'Cât am cheltuit acasă față de în călătorii?',
 ];
 
 const shuffle = <T,>(list: T[]): T[] => {

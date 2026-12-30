@@ -490,6 +490,13 @@ input[type='submit'] {
   margin: 0 auto;
   margin-top: 40px;
 
+  .place-hint {
+    margin: -0.85rem 0 1rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   input,
   textarea,
   select {

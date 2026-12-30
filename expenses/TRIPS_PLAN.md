@@ -128,11 +128,11 @@ Fiecare item atașat înseamnă un GET și un PATCH la sync.
 
 ## 7. Idei pentru mai târziu
 
-- Lângă un loc cunoscut, propunem categoria și tag-ul folosite de obicei acolo.
+- Lângă un loc cunoscut, propunem categoria și tag-ul folosite de obicei acolo. **făcut**
 - Recap de trip, tip „Wrapped”, exportabil ca imagine.
 - Sume introduse în valuta locală, convertite în valuta contului.
-- Import din Google Maps Timeline, pentru coordonate la itemele vechi.
-- Locația în Assistant, doar cu un toggle separat, oprit implicit.
+- Import din Google Maps Timeline, pentru coordonate la itemele vechi. **nu vrem**
+- Locația în Assistant, cu toggle separat (implicit pornit; coordonatele rămân pe device). **făcut**
 
 ---
 

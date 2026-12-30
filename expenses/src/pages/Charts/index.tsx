@@ -80,12 +80,6 @@ const Charts = () => {
       ) : (
         !noEntries && (
           <div className="charts-page">
-            {heatItems.length > 0 && (
-              <ChartSection>
-                <h3 className="heading">Where you spend</h3>
-                <SpendHeat items={heatItems} />
-              </ChartSection>
-            )}
             <div className="charts-section">
               <MonthlyTotals />
             </div>
@@ -98,6 +92,12 @@ const Charts = () => {
             <ChartSection><SavingsHistory /></ChartSection>
             <ChartSection><DailyAverage /></ChartSection>
             <ChartSection><DailyAverageTrend /></ChartSection>
+            {heatItems.length > 0 && (
+              <ChartSection>
+                <h3 className="heading">Where you spend</h3>
+                <SpendHeat items={heatItems} />
+              </ChartSection>
+            )}
             <ChartSection><LastTwoMonthsAverage /></ChartSection>
           </div>
         )
