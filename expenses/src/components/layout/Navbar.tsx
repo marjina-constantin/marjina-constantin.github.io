@@ -3,7 +3,7 @@ import { useAuthState } from '../../context';
 import {
   List,
   PieChart,
-  Luggage,
+  Plane,
   Sparkles,
   TrendingUp,
   User,
@@ -38,7 +38,7 @@ export default function Navbar() {
         </li>
         <li>
           <NavLink to="/expenses/trips" aria-label="Trips">
-            <Luggage />
+            <Plane />
           </NavLink>
         </li>
         <li>

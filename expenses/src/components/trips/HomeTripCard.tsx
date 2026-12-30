@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Luggage } from 'lucide-react';
+import { Plane } from 'lucide-react';
 import { useNotification } from '../../context';
 import { TransactionOrIncomeItem } from '../../types/types';
 import { notificationType } from '../../utils/constants';
@@ -72,7 +72,7 @@ const HomeTripCard = ({ raw }: { raw?: TransactionOrIncomeItem[] }) => {
       <div className="trip-card is-active">
         <Link to={`/expenses/trips?trip=${active.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
           <div className="trip-card__top">
-            <Luggage size={18} aria-hidden />
+            <Plane size={18} aria-hidden />
             <span className="trip-card__name">{active.name}</span>
             <span className="trip-card__total hideable-amount">{formatNumber(stats.total)}</span>
           </div>
@@ -128,7 +128,7 @@ const HomeTripCard = ({ raw }: { raw?: TransactionOrIncomeItem[] }) => {
     content = (
       <div className="trip-card">
         <div className="trip-card__top">
-          <Luggage size={18} aria-hidden />
+          <Plane size={18} aria-hidden />
           <span className="trip-card__name">You're in {countryName(cc)}. Start a trip?</span>
         </div>
         <div className="trip-card__meta">New expenses will be added to it automatically.</div>

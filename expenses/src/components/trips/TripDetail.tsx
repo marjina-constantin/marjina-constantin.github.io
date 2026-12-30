@@ -5,7 +5,7 @@ import {
   Edit,
   ListChecks,
   MapPin,
-  Luggage,
+  Plane,
   Trash2,
   TrendingUp,
   Wallet,
@@ -121,7 +121,7 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
         <div className="trip-card trip-hero">
           <div className="trip-hero__top">
             <span className="trip-tile trip-tile--accent">
-              <Luggage size={18} strokeWidth={1.75} aria-hidden />
+              <Plane size={18} strokeWidth={1.75} aria-hidden />
             </span>
             <h2>{trip.name}</h2>
             <button
@@ -202,7 +202,7 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
             <h3>Delete this trip?</h3>
             <div className="confirm-delete__entry">
               <span className="trip-tile trip-tile--accent">
-                <Luggage size={18} strokeWidth={1.75} aria-hidden />
+                <Plane size={18} strokeWidth={1.75} aria-hidden />
               </span>
               <div className="confirm-delete__description">{trip.name}</div>
               <div className="confirm-delete__amount">{formatNumber(stats.total)}</div>
