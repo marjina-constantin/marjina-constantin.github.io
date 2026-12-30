@@ -15,16 +15,7 @@ import { AuthState } from '../../types/types';
 import { categories, notificationType } from '../../utils/constants';
 import { deleteNode, fetchData, formatNumber } from '../../utils/utils';
 import { countryName } from '../../location/geo';
-import {
-  Trip,
-  dayOf,
-  hasSpendRange,
-  localToday,
-  periodLabel,
-  spendEnd,
-  spendStart,
-  tripStats,
-} from '../../trips/model';
+import { Trip, dayOf, localToday, periodLabel, tripStats } from '../../trips/model';
 import { deleteTrip } from '../../trips/store';
 import ConfirmDeleteModal from '../ui/ConfirmDeleteModal';
 import Modal from '../ui/Modal';
@@ -158,12 +149,6 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
               {periodLabel(trip.start, trip.end)} · {stats.days} {stats.days === 1 ? 'day' : 'days'}
             </span>
           </div>
-          {hasSpendRange(trip) && (
-            <div className="trip-hero__line">
-              <Wallet size={15} aria-hidden />
-              <span>Expenses {periodLabel(spendStart(trip), spendEnd(trip))}</span>
-            </div>
-          )}
           {places && (
             <div className="trip-hero__line">
               <MapPin size={15} aria-hidden />

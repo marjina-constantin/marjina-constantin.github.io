@@ -163,9 +163,9 @@ const recurringKey = (item: TransactionOrIncomeItem) => {
 };
 
 /**
- * Expenses in the spend window, plus whatever is already on the trip.
- * During the actual trip days only Travel is offered; before/after, any category
- * (lodging, tickets). Expenses of another existing trip are left out.
+ * Travel expenses in the spend window, plus whatever is already on the trip
+ * (so a non-Travel item attached from the form can still be removed).
+ * Expenses of another existing trip are left out.
  */
 export const tripCandidates = (
   raw: TransactionOrIncomeItem[],
@@ -180,20 +180,15 @@ export const tripCandidates = (
       if (item.type !== 'transaction') return false;
       const current = item.loc?.trip;
       if (current === trip.id) return true;
-      if (current && known.has(current)) return false;
-      const day = dayOf(item);
-      if (coversDay(trip, day)) return item.cat === TRAVEL_CATEGORY;
-      return coversSpendDay(trip, day);
+      if (item.cat !== TRAVEL_CATEGORY) return false;
+      return !(current && known.has(current)) && coversSpendDay(trip, dayOf(item));
     })
     .map((item) => ({
       item,
-      // Travel during the trip is pre-checked on a new trip. Lodging around it is not.
+      // Once a trip has expenses, whatever is outside was left out on purpose.
       checked:
         item.loc?.trip === trip.id ||
-        (!alreadyFilled &&
-          item.cat === TRAVEL_CATEGORY &&
-          coversDay(trip, dayOf(item)) &&
-          !recurring.has(recurringKey(item))),
+        (!alreadyFilled && !recurring.has(recurringKey(item))),
     }))
     .sort((a, b) => dayOf(a.item).localeCompare(dayOf(b.item)));
 };
