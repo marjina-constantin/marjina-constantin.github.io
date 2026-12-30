@@ -66,7 +66,7 @@ const SyncSetup: React.FC = () => {
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       const target = (event.target as Element | null)?.closest?.(
-        'button:not(:disabled), .navbar a, .currency-row, [role="button"], .category-picker__option'
+        'button:not(:disabled), .navbar a, .currency-row, [role="button"]'
       ) as HTMLElement | null;
       if (!target || target.classList.contains('modal-close')) return;
       // Category icon and budget chrome stay flat; rings keep the sink-and-spring press
