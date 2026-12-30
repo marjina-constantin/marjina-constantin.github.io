@@ -4,6 +4,7 @@ import Login from '../pages/Login';
 import Profile from '../pages/Profile';
 import Income from '../pages/Income';
 import LazyAssistant from '../pages/LazyAssistant';
+import LazyTrips from '../pages/LazyTrips';
 
 const routes = [
   {
@@ -34,6 +35,11 @@ const routes = [
   {
     path: '/expenses/assistant',
     component: LazyAssistant,
+    isPrivate: true,
+  },
+  {
+    path: '/expenses/trips',
+    component: LazyTrips,
     isPrivate: true,
   },
 ];

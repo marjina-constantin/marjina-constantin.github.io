@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   useAuthDispatch,
   useAuthState,
@@ -13,6 +13,9 @@ import { ButtonSpinner } from '../ui/LoadingSpinner';
 import { addItemOffline, updateItemOffline } from '../../utils/offlineAPI';
 import { getItemFromDB } from '../../utils/indexedDB';
 import { fetchData, extractHashtags, addTagToText, removeTagFromText, hasTag } from '../../utils/utils';
+import { useItemLocation } from '../../location/useItemLocation';
+import { suggestAtPlace } from '../../location/suggest';
+import LocationField, { TripChips } from '../location/LocationField';
 
 interface TransactionFormProps {
   formType: 'add' | 'edit';
@@ -40,6 +43,9 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   const { token } = useAuthState() as AuthState;
   const catalog = useTagCatalog();
   const suggestionData = activeTags(catalog, formState.field_category || '');
+  const categoryLocked = useRef(false);
+  const appliedPlace = useRef('');
+  const [placeHint, setPlaceHint] = useState('');
   const handleChange = (
     event: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -51,9 +57,16 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       [event.target.name]: value,
     });
     if (event.target.name === 'field_category') {
+      categoryLocked.current = true;
       setSelectedTags([]);
     }
   };
+  const itemLocation = useItemLocation({
+    isNew: formType === 'add',
+    date: formState.field_date,
+    initial: values?.loc,
+    withTrips: true,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -65,6 +78,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       field_category: [formState.field_category],
       field_date: [formState.field_date],
       field_description: [formState.field_description],
+      ...itemLocation.fields,
     };
 
     try {
@@ -78,6 +92,9 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
             setIsSubmitting(false);
             setFormState(initialState);
             setSelectedTags([]);
+            categoryLocked.current = false;
+            appliedPlace.current = '';
+            setPlaceHint('');
             // Refresh data to show new item
             setTimeout(() => {
               fetchData(
@@ -151,6 +168,31 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
 
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   
+  useEffect(() => {
+    if (formType !== 'add' || categoryLocked.current) return;
+    const suggestion = suggestAtPlace(data.raw || [], itemLocation.location);
+    const key = suggestion
+      ? `${suggestion.cat}|${suggestion.tag || ''}|${suggestion.label}`
+      : '';
+    if (!suggestion || appliedPlace.current === key) return;
+    appliedPlace.current = key;
+    const categoryName = categories.find((entry) => entry.value === suggestion.cat)?.label || '';
+    setPlaceHint(categoryName ? `Usually ${categoryName} in ${suggestion.label}` : '');
+    setFormState((current: typeof initialState) => {
+      const next = { ...current };
+      if (!current.field_category) next.field_category = suggestion.cat;
+      if (suggestion.tag && !current.field_description.trim()) {
+        next.field_description = addTagToText(current.field_description, suggestion.tag);
+      }
+      return next;
+    });
+    if (suggestion.tag) {
+      setSelectedTags((current) =>
+        current.includes(suggestion.tag as string) ? current : [...current, suggestion.tag as string]
+      );
+    }
+  }, [formType, itemLocation.location, data.raw]);
+
   // Initialize selected tags when editing based on existing hashtags
   useEffect(() => {
     if (formType === 'edit' && formState.field_description) {
@@ -160,7 +202,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         suggestionData.some(suggestion => suggestion.toLowerCase() === tag.toLowerCase())
       );
       setSelectedTags(validTags);
-    } else if (formType === 'add') {
+    } else if (formType === 'add' && categoryLocked.current) {
       setSelectedTags([]);
     }
   }, [formType, formState.field_category, suggestionData]);
@@ -217,6 +259,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
             </option>
           ))}
         </select>
+        {placeHint && <p className="place-hint">{placeHint}</p>}
         <textarea
           placeholder="Description"
           name="field_description"
@@ -242,6 +285,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
             })}
           </div>
         ) : null}
+        <LocationField isNew={formType === 'add'} state={itemLocation} />
+        <TripChips state={itemLocation} />
         <button type="submit" disabled={isSubmitting} className="button w-100">
           {isSubmitting ? (
             <ButtonSpinner />

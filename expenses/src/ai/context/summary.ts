@@ -1,3 +1,5 @@
+import { countryName } from '../../location/geo';
+import { Trip } from '../../trips/model';
 import { categories } from '../../utils/constants';
 import { extractHashtags } from '../../utils/utils';
 import { AI_LIMITS } from '../config';
@@ -19,7 +21,9 @@ const topCounts = (entries: Map<string, { count: number; total: number }>, limit
 export const buildDataSummary = (
   items: AiItem[],
   currency: string,
-  shareDescriptions: boolean
+  shareDescriptions: boolean,
+  trips?: Trip[],
+  homeCc?: string
 ): string => {
   const months = new Map<string, { spent: number; income: number; cats: Map<string, number> }>();
   const years = new Map<string, { spent: number; income: number }>();
@@ -101,6 +105,47 @@ export const buildDataSummary = (
       'TOP HASHTAGS LAST 12 MONTHS tag|count|total',
       ...topCounts(recentTags, 15)
     );
+  }
+
+  if (trips) {
+    const cities = new Map<string, { count: number; total: number }>();
+    const countries = new Map<string, { count: number; total: number }>();
+    const tripSpend = new Map<string, { count: number; total: number }>();
+    for (const item of items) {
+      if (item.kind !== 'expense') continue;
+      if (item.city) {
+        const entry = cities.get(item.city) || { count: 0, total: 0 };
+        cities.set(item.city, { count: entry.count + 1, total: entry.total + item.amount });
+      }
+      if (item.cc) {
+        const label = `${item.cc}=${countryName(item.cc)}`;
+        const entry = countries.get(label) || { count: 0, total: 0 };
+        countries.set(label, { count: entry.count + 1, total: entry.total + item.amount });
+      }
+      if (item.trip) {
+        const entry = tripSpend.get(item.trip) || { count: 0, total: 0 };
+        tripSpend.set(item.trip, { count: entry.count + 1, total: entry.total + item.amount });
+      }
+    }
+    const home = homeCc ? `${homeCc}=${countryName(homeCc)}` : '';
+    lines.push('', home ? `PLACES on | HOME ${home}` : 'PLACES on');
+    if (countries.size) {
+      lines.push('COUNTRIES cc=name|count|total', ...topCounts(countries, 20));
+    }
+    if (cities.size) {
+      lines.push('CITIES city|count|total', ...topCounts(cities, 20));
+    }
+    if (trips.length) {
+      lines.push(
+        'TRIPS id|name|start|end|budget|items|spent',
+        ...trips.map((trip) => {
+          const spend = tripSpend.get(trip.id) || { count: 0, total: 0 };
+          return `${trip.id}|${trip.name}|${trip.start}|${trip.end || 'active'}|${
+            trip.budget ?? ''
+          }|${spend.count}|${whole(spend.total)}`;
+        })
+      );
+    }
   }
 
   return lines.join('\n');

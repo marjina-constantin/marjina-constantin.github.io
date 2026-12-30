@@ -16,6 +16,7 @@ import AiSettings from '../../components/ai/AiSettings';
 import BiometricSettings from '../../components/privacy/BiometricSettings';
 import PrivacySettings from '../../components/privacy/PrivacySettings';
 import ProfileSection from '../../components/profile/ProfileSection';
+import LocationSettings from '../../components/profile/LocationSettings';
 import TagSettings from '../../components/profile/TagSettings';
 
 const Profile = () => {
@@ -139,6 +140,7 @@ const Profile = () => {
           </div>
         </ProfileSection>
         <TagSettings />
+        <LocationSettings />
         <PrivacySettings />
         <BiometricSettings
           userId={String(userDetails?.current_user?.uid ?? '')}

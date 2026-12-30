@@ -9,19 +9,25 @@ import { notificationType } from '../../utils/constants';
 import { INCOME_TAG_KEY, activeTags } from '../../tags/catalog';
 import { useTagCatalog } from '../../tags/store';
 import { AuthState, DataState, TransactionOrIncomeItem } from '../../types/types';
+import { ItemLocation } from '../../location/model';
 import { ButtonSpinner } from '../ui/LoadingSpinner';
 import { addItemOffline, updateItemOffline } from '../../utils/offlineAPI';
 import { getItemFromDB } from '../../utils/indexedDB';
 import { fetchData, extractHashtags, addTagToText, removeTagFromText, hasTag } from '../../utils/utils';
+import { useItemLocation } from '../../location/useItemLocation';
+import LocationField from '../location/LocationField';
+
+export interface IncomeFormValues {
+  nid: string;
+  field_amount: string;
+  field_date: string;
+  field_description: string;
+  loc?: ItemLocation;
+}
 
 interface IncomeFormProps {
   formType: string;
-  values: {
-    nid: string;
-    field_amount: string;
-    field_date: string;
-    field_description: string;
-  };
+  values: IncomeFormValues;
   onSuccess: () => void;
 }
 
@@ -64,6 +70,11 @@ const IncomeForm: React.FC<IncomeFormProps> = ({
       [event.target.name]: value,
     });
   };
+  const itemLocation = useItemLocation({
+    isNew: formType === 'add',
+    date: formState.field_date,
+    initial: values.loc,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -74,6 +85,7 @@ const IncomeForm: React.FC<IncomeFormProps> = ({
       field_amount: [formState.field_amount],
       field_date: [formState.field_date],
       field_description: [formState.field_description],
+      ...itemLocation.fields,
     };
 
     try {
@@ -212,6 +224,7 @@ const IncomeForm: React.FC<IncomeFormProps> = ({
           })}
         </div>
         )}
+        <LocationField isNew={formType === 'add'} state={itemLocation} />
         <button type="submit" disabled={isSubmitting} className="button w-100">
           {isSubmitting ? (
             <ButtonSpinner />

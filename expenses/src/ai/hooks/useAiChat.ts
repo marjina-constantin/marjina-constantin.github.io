@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthState, useData } from '../../context';
+import { visibleTrips } from '../../trips/model';
+import { useTrips } from '../../trips/store';
 import { AuthState } from '../../types/types';
 import { ChatChart, isChatChart } from '../chart';
 import {
@@ -33,7 +35,7 @@ import {
   snapshotTrace,
 } from '../debug';
 import { buildChatSystemInstruction, splitFollowUps } from '../prompts';
-import { getAiLanguage, getShareDescriptions, recordAiUsage } from '../storage';
+import { getAiLanguage, getShareDescriptions, getSharePlaces, recordAiUsage } from '../storage';
 import { toolDeclarations } from '../tools/definitions';
 import { TOOL_LABELS, executeTool } from '../tools/executors';
 import { summarizeToolCall } from '../toolSummary';
@@ -126,10 +128,30 @@ export function useAiChat(apiKey: string) {
   const inflightPreferRef = useRef<string | null>(null);
 
   const shareDescriptions = getShareDescriptions();
-  const items = useMemo(() => getAiItems(data.raw || []), [data.raw]);
+  const sharePlaces = getSharePlaces();
+  const { trips, home } = useTrips();
+  const listedTrips = useMemo(() => visibleTrips(trips), [trips]);
+  const items = useMemo(() => {
+    const base = getAiItems(data.raw || []);
+    if (!sharePlaces) {
+      return base.map((item) => ({ ...item, city: '', cc: '', trip: '', tripName: '' }));
+    }
+    const names = new Map(listedTrips.map((trip) => [trip.id, trip.name]));
+    return base.map((item) => ({
+      ...item,
+      tripName: item.trip ? names.get(item.trip) || item.trip : '',
+    }));
+  }, [data.raw, listedTrips, sharePlaces]);
   const summary = useMemo(
-    () => buildDataSummary(items, currency, shareDescriptions),
-    [items, currency, shareDescriptions]
+    () =>
+      buildDataSummary(
+        items,
+        currency,
+        shareDescriptions,
+        sharePlaces ? listedTrips : undefined,
+        sharePlaces ? home || undefined : undefined
+      ),
+    [items, currency, shareDescriptions, sharePlaces, listedTrips, home]
   );
 
   useEffect(() => {
@@ -182,7 +204,7 @@ export function useAiChat(apiKey: string) {
       const userTurn: GeminiContent = { role: 'user', parts: [{ text: trimmed }] };
       const contents: GeminiContent[] = [...trimHistory(chatSession.history), userTurn];
       const systemInstruction = { parts: [{ text: buildChatSystemInstruction(summary) }] };
-      const toolContext = { items, shareDescriptions, currency };
+      const toolContext = { items, shareDescriptions, sharePlaces, trips: listedTrips, currency };
 
       let previousText = '';
       let tokens = 0;
@@ -203,6 +225,7 @@ export function useAiChat(apiKey: string) {
           question: trimmed,
           language: getAiLanguage(),
           shareDescriptions,
+          sharePlaces,
           currency,
           itemCount: items.length,
           historyTurns: Math.floor(chatSession.history.length / 2),
@@ -392,7 +415,7 @@ export function useAiChat(apiKey: string) {
         }
       }
     },
-    [apiKey, currency, items, patchMessage, shareDescriptions, summary]
+    [apiKey, currency, items, listedTrips, patchMessage, shareDescriptions, sharePlaces, summary]
   );
 
   sendRef.current = send;

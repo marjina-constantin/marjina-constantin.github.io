@@ -5,6 +5,7 @@ import { clearAiLocalData } from '../ai/storage';
 import { clearChatSession } from '../ai/chatSession';
 import { applyLoginStatus, resetEncryptionState } from '../crypto/encryptionState';
 import { resetTagsOnLogout } from '../tags/catalog';
+import { resetTripsOnLogout } from '../trips/model';
 import {
   clearUnlockOnLogout,
   markUnlocked,
@@ -68,6 +69,7 @@ export async function logout(dispatch: any, dataDispatch: any) {
   localStorage.removeItem('currentUser');
   localStorage.removeItem('token');
   resetTagsOnLogout();
+  resetTripsOnLogout();
   resetEncryptionState();
   clearAiLocalData();
   clearChatSession();

@@ -66,6 +66,12 @@ const groupLabel = (groupBy: unknown) => {
       return 'hashtag';
     case 'weekday':
       return 'weekday';
+    case 'city':
+      return 'city';
+    case 'country':
+      return 'country';
+    case 'trip':
+      return 'trip';
     default:
       return 'month';
   }
@@ -111,6 +117,9 @@ const filterScope = (args: Args = {}) => {
   const cats = categoryList(args.categories);
   if (cats) parts.push(`in ${cats}`);
   if (typeof args.text === 'string' && args.text.trim()) parts.push(`matching “${args.text.trim()}”`);
+  if (typeof args.city === 'string' && args.city.trim()) parts.push(`in ${args.city.trim()}`);
+  if (typeof args.country === 'string' && args.country.trim()) parts.push(`in ${args.country.trim()}`);
+  if (typeof args.trip === 'string' && args.trip.trim()) parts.push(`on trip ${args.trip.trim()}`);
   if (typeof args.minAmount === 'number' && typeof args.maxAmount === 'number') {
     parts.push(`between ${args.minAmount} and ${args.maxAmount}`);
   } else if (typeof args.minAmount === 'number') {
@@ -273,6 +282,18 @@ export const summarizeToolCall = (
         halves,
         result.bestMonth && result.worstMonth
           ? `Best month ${result.bestMonth}, worst ${result.worstMonth}.`
+          : ''
+      );
+    }
+    case 'get_trip_summary': {
+      return joinSentences(
+        `Summarized ${result.name || input.trip || 'the trip'} (${result.start} – ${result.end}).`,
+        `${count(result.itemCount)} expenses totaling ${money(result.spent, currency)}${
+          result.perDay ? `, ${money(result.perDay, currency)} per day` : ''
+        }.`,
+        result.cities ? `Cities: ${result.cities}.` : '',
+        result.budget !== null && result.budget !== undefined
+          ? `Budget ${money(result.budget, currency)}, ${money(result.left, currency)} left.`
           : ''
       );
     }

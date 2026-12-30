@@ -49,6 +49,7 @@ export const AI_LIMITS = {
 export const AI_STORAGE_KEYS = {
   apiKey: 'geminiApiKey',
   shareDescriptions: 'aiShareDescriptions',
+  sharePlaces: 'aiSharePlaces',
   usage: 'aiUsage',
   language: 'aiLanguage',
   /** Kept so logout still clears insight cards cached before they were removed. */

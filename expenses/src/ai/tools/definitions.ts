@@ -19,6 +19,15 @@ const filterProperties = {
   },
   minAmount: { type: 'number' },
   maxAmount: { type: 'number' },
+  city: { type: 'string', description: 'City name, case-insensitive substring. Requires places sharing.' },
+  country: {
+    type: 'string',
+    description: 'ISO country code (RO) or country name. Requires places sharing.',
+  },
+  trip: {
+    type: 'string',
+    description: 'Trip id or name (substring). Requires places sharing.',
+  },
 };
 
 const budgetProperties = {
@@ -45,7 +54,7 @@ export const toolDeclarations: GeminiFunctionDeclaration[] = [
       properties: {
         groupBy: {
           type: 'string',
-          enum: ['month', 'year', 'category', 'description', 'hashtag', 'weekday'],
+          enum: ['month', 'year', 'category', 'description', 'hashtag', 'weekday', 'city', 'country', 'trip'],
         },
         ...filterProperties,
         sort: { type: 'string', enum: ['total_desc', 'count_desc', 'key_asc', 'key_desc'] },
@@ -125,6 +134,18 @@ export const toolDeclarations: GeminiFunctionDeclaration[] = [
     },
   },
   {
+    name: 'get_trip_summary',
+    description:
+      'Totals, days, cities, countries and per-category spend for one trip. Use for questions about a named trip.',
+    parameters: {
+      type: 'object',
+      properties: {
+        trip: { type: 'string', description: 'Trip id or name.' },
+      },
+      required: ['trip'],
+    },
+  },
+  {
     name: 'show_chart',
     description:
       'Renders a chart in the chat from locally computed totals. Call only when the user explicitly asks for a chart or graph. Still write a short commentary. Do not invent chart numbers.',
@@ -138,7 +159,7 @@ export const toolDeclarations: GeminiFunctionDeclaration[] = [
         },
         groupBy: {
           type: 'string',
-          enum: ['month', 'year', 'category', 'hashtag', 'weekday'],
+          enum: ['month', 'year', 'category', 'hashtag', 'weekday', 'city', 'country', 'trip'],
         },
         splitBy: {
           type: 'string',

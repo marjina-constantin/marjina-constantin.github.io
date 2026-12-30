@@ -1,4 +1,5 @@
 import { TransactionOrIncomeItem } from '../types/types';
+import { parseLocation } from '../location/model';
 import { categories } from '../utils/constants';
 import { extractHashtags } from '../utils/utils';
 
@@ -11,6 +12,10 @@ export interface AiItem {
   desc: string;
   /** Lowercased, diacritics-free description used for matching only. */
   search: string;
+  city: string;
+  cc: string;
+  trip: string;
+  tripName: string;
 }
 
 export const categoryLabel = (id: string) =>
@@ -34,6 +39,7 @@ export const getAiItems = (raw: TransactionOrIncomeItem[]): AiItem[] => {
     .map((item) => {
       const date = (item.dt || '').slice(0, 10);
       const desc = (item.dsc || '').trim();
+      const loc = parseLocation(item.loc);
       return {
         date,
         month: date.slice(0, 7),
@@ -42,6 +48,10 @@ export const getAiItems = (raw: TransactionOrIncomeItem[]): AiItem[] => {
         cat: item.type === 'incomes' ? '' : item.cat || '',
         desc,
         search: normalizeText(desc),
+        city: loc?.city || '',
+        cc: loc?.cc || '',
+        trip: loc?.trip || '',
+        tripName: '',
       } as AiItem;
     })
     .filter((item) => item.date.length === 10)

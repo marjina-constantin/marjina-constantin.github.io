@@ -1,3 +1,5 @@
+import { countryName } from '../../location/geo';
+import { Trip, tripDays } from '../../trips/model';
 import { monthNames } from '../../utils/constants';
 import { extractHashtags } from '../../utils/utils';
 import {
@@ -27,6 +29,8 @@ import {
 export interface ToolContext {
   items: AiItem[];
   shareDescriptions: boolean;
+  sharePlaces: boolean;
+  trips: Trip[];
   currency?: string;
 }
 
@@ -42,12 +46,37 @@ const clampLimit = (value: unknown, fallback: number, max: number) => {
 const startOf = (value?: string) => (value && value.length === 7 ? `${value}-01` : value);
 const endOf = (value?: string) => (value && value.length === 7 ? `${value}-31` : value);
 
+const placeQuery = (args: Args) =>
+  Boolean(args.city || args.country || args.trip || ['city', 'country', 'trip'].includes(String(args.groupBy || '')));
+
+const matchCountry = (item: AiItem, query: string) => {
+  const q = normalizeText(query);
+  if (!q) return true;
+  if (item.cc && (normalizeText(item.cc) === q || item.cc.toLowerCase() === query.trim().toLowerCase())) {
+    return true;
+  }
+  return item.cc ? normalizeText(countryName(item.cc)).includes(q) : false;
+};
+
+const matchTrip = (item: AiItem, query: string) => {
+  const q = normalizeText(query);
+  if (!q) return true;
+  return (
+    item.trip === query.trim() ||
+    normalizeText(item.trip).includes(q) ||
+    normalizeText(item.tripName).includes(q)
+  );
+};
+
 const applyFilters = (items: AiItem[], args: Args): AiItem[] => {
   const kind = args.kind || 'expense';
   const from = startOf(args.from);
   const to = endOf(args.to);
   const cats = Array.isArray(args.categories) ? args.categories.map(String) : null;
   const text = args.text ? normalizeText(String(args.text)) : '';
+  const city = args.city ? normalizeText(String(args.city)) : '';
+  const country = args.country ? String(args.country) : '';
+  const trip = args.trip ? String(args.trip) : '';
   const min = typeof args.minAmount === 'number' ? args.minAmount : null;
   const max = typeof args.maxAmount === 'number' ? args.maxAmount : null;
 
@@ -58,20 +87,36 @@ const applyFilters = (items: AiItem[], args: Args): AiItem[] => {
       (!to || i.date <= to) &&
       (!cats || cats.includes(i.cat)) &&
       (!text || i.search.includes(text)) &&
+      (!city || normalizeText(i.city).includes(city)) &&
+      (!country || matchCountry(i, country)) &&
+      (!trip || matchTrip(i, trip)) &&
       (min === null || i.amount >= min) &&
       (max === null || i.amount <= max)
   );
 };
 
-const formatRow = (i: AiItem, share: boolean) =>
-  [i.date, round(i.amount), i.kind === 'income' ? 'income' : i.cat, visibleDescription(i.desc, share)]
-    .join('|');
+const formatRow = (i: AiItem, share: boolean, places: boolean) =>
+  [
+    i.date,
+    round(i.amount),
+    i.kind === 'income' ? 'income' : i.cat,
+    visibleDescription(i.desc, share),
+    ...(places ? [i.city, i.cc, i.tripName || i.trip] : []),
+  ].join('|');
 
-const formatLabeledRow = (i: AiItem, share: boolean) =>
-  [i.date, round(i.amount), i.kind === 'income' ? 'income' : categoryLabel(i.cat), visibleDescription(i.desc, share)]
-    .join('|');
+const formatLabeledRow = (i: AiItem, share: boolean, places: boolean) =>
+  [
+    i.date,
+    round(i.amount),
+    i.kind === 'income' ? 'income' : categoryLabel(i.cat),
+    visibleDescription(i.desc, share),
+    ...(places ? [i.city, i.cc, i.tripName || i.trip] : []),
+  ].join('|');
 
-const queryTransactions = ({ items, shareDescriptions }: ToolContext, args: Args) => {
+const queryTransactions = ({ items, shareDescriptions, sharePlaces }: ToolContext, args: Args) => {
+  if (placeQuery(args) && !sharePlaces) {
+    return { error: 'The user disabled sharing places with the assistant.' };
+  }
   const matched = applyFilters(items, args);
   const limit = clampLimit(args.limit, AI_LIMITS.toolRowsDefault, AI_LIMITS.toolRowsMax);
   const sorted = [...matched];
@@ -92,8 +137,10 @@ const queryTransactions = ({ items, shareDescriptions }: ToolContext, args: Args
     total: sumAmounts(matched),
     shown: rows.length,
     truncated: matched.length > rows.length,
-    columns: 'date|amount|category id or income|description',
-    rows: rows.map((i) => formatRow(i, shareDescriptions)).join('\n'),
+    columns: sharePlaces
+      ? 'date|amount|category id or income|description|city|cc|trip'
+      : 'date|amount|category id or income|description',
+    rows: rows.map((i) => formatRow(i, shareDescriptions, sharePlaces)).join('\n'),
   };
 };
 
@@ -111,15 +158,24 @@ const groupKeys = (item: AiItem, groupBy: string): string[] => {
     }
     case 'weekday':
       return [WEEKDAYS[new Date(`${item.date}T12:00:00`).getDay()]];
+    case 'city':
+      return [item.city || '(no city)'];
+    case 'country':
+      return [item.cc ? `${item.cc}=${countryName(item.cc)}` : '(no country)'];
+    case 'trip':
+      return [item.tripName || item.trip || '(no trip)'];
     default:
       return [item.month];
   }
 };
 
-const aggregate = ({ items, shareDescriptions }: ToolContext, args: Args) => {
+const aggregate = ({ items, shareDescriptions, sharePlaces }: ToolContext, args: Args) => {
   const groupBy = String(args.groupBy || 'month');
   if (groupBy === 'description' && !shareDescriptions) {
     return { error: 'The user disabled sharing descriptions. Use hashtag or category instead.' };
+  }
+  if (placeQuery(args) && !sharePlaces) {
+    return { error: 'The user disabled sharing places with the assistant.' };
   }
   const matched = applyFilters(items, args);
   const groups = new Map<string, { total: number; count: number }>();
@@ -167,7 +223,7 @@ const shiftMonth = (month: string, delta: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
-const monthSummary = ({ items, shareDescriptions }: ToolContext, args: Args) => {
+const monthSummary = ({ items, shareDescriptions, sharePlaces }: ToolContext, args: Args) => {
   const month = String(args.month || localToday().slice(0, 7)).slice(0, 7);
   if (!/^\d{4}-\d{2}$/.test(month)) return { error: 'month must be YYYY-MM' };
 
@@ -224,11 +280,13 @@ const monthSummary = ({ items, shareDescriptions }: ToolContext, args: Args) => 
       .sort((a, b) => b[1] - a[1])
       .map(([cat, total]) => `${cat}=${categoryLabel(cat)}|${round(total)}|${avg3.perCat(cat)}|${avg12.perCat(cat)}`)
       .join('\n'),
-    biggestExpensesColumns: 'date|amount|category|description',
+    biggestExpensesColumns: sharePlaces
+      ? 'date|amount|category|description|city|cc|trip'
+      : 'date|amount|category|description',
     biggestExpenses: [...expenses]
       .sort((a, b) => b.amount - a.amount)
       .slice(0, 5)
-      .map((i) => formatLabeledRow(i, shareDescriptions))
+      .map((i) => formatLabeledRow(i, shareDescriptions, sharePlaces))
       .join('\n'),
   };
 };
@@ -322,7 +380,7 @@ const budgetOverview = ({ items }: ToolContext, args: Args) => {
   };
 };
 
-const spendSpikes = ({ items, shareDescriptions }: ToolContext, args: Args) => {
+const spendSpikes = ({ items, shareDescriptions, sharePlaces }: ToolContext, args: Args) => {
   const month = monthArg(args.month);
   if (!/^\d{4}-\d{2}$/.test(month)) return { error: 'month must be YYYY-MM' };
   const lookback = clampLimit(args.lookbackMonths, 12, 36);
@@ -376,9 +434,11 @@ const spendSpikes = ({ items, shareDescriptions }: ToolContext, args: Args) => {
     categorySpikes: categorySpikes
       .map((c) => `${c.cat}=${categoryLabel(c.cat)}|${round(c.spent)}|${round(c.avg)}|${round(c.ratio, 2)}`)
       .join('\n'),
-    expenseColumns: 'date|amount|category|description|categoryMedian|ratio',
+    expenseColumns: sharePlaces
+      ? 'date|amount|category|description|city|cc|trip|categoryMedian|ratio'
+      : 'date|amount|category|description|categoryMedian|ratio',
     expenseSpikes: expenseSpikes
-      .map((e) => `${formatLabeledRow(e.item, shareDescriptions)}|${round(e.typical)}|${round(e.ratio, 2)}`)
+      .map((e) => `${formatLabeledRow(e.item, shareDescriptions, sharePlaces)}|${round(e.typical)}|${round(e.ratio, 2)}`)
       .join('\n'),
   };
 };
@@ -427,15 +487,63 @@ const savingsTrend = ({ items }: ToolContext, args: Args) => {
   };
 };
 
+const findTrip = (trips: Trip[], query: string) => {
+  const raw = query.trim();
+  const q = normalizeText(raw);
+  return (
+    trips.find((trip) => trip.id === raw) ||
+    trips.find((trip) => normalizeText(trip.name) === q) ||
+    trips.find((trip) => normalizeText(trip.name).includes(q))
+  );
+};
+
+const tripSummary = ({ items, sharePlaces, trips }: ToolContext, args: Args) => {
+  if (!sharePlaces) return { error: 'The user disabled sharing places with the assistant.' };
+  const query = String(args.trip || '').trim();
+  if (!query) return { error: 'trip is required (name or id).' };
+  const trip = findTrip(trips, query);
+  if (!trip) return { error: 'No matching trip.' };
+  const expenses = items.filter((item) => item.kind === 'expense' && item.trip === trip.id);
+  const byCat = new Map<string, number>();
+  const cities = new Set<string>();
+  const countries = new Set<string>(trip.countries);
+  for (const item of expenses) {
+    byCat.set(item.cat, (byCat.get(item.cat) || 0) + item.amount);
+    if (item.city) cities.add(item.city);
+    if (item.cc) countries.add(item.cc);
+  }
+  const spent = sumAmounts(expenses);
+  const days = tripDays(trip);
+  return {
+    id: trip.id,
+    name: trip.name,
+    start: trip.start,
+    end: trip.end || 'active',
+    days,
+    itemCount: expenses.length,
+    spent,
+    perDay: round(spent / days),
+    budget: typeof trip.budget === 'number' ? trip.budget : null,
+    left: typeof trip.budget === 'number' ? round(trip.budget - spent) : null,
+    countries: [...countries].map((cc) => `${cc}=${countryName(cc)}`).join(', '),
+    cities: [...cities].sort().join(', '),
+    categoriesColumns: 'category|spent',
+    categories: [...byCat.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([cat, total]) => `${cat}=${categoryLabel(cat)}|${round(total)}`)
+      .join('\n'),
+  };
+};
+
 const CHART_TYPES: ChatChartType[] = ['column', 'line', 'pie'];
-const CHART_GROUPS = ['month', 'year', 'category', 'hashtag', 'weekday'];
+const CHART_GROUPS = ['month', 'year', 'category', 'hashtag', 'weekday', 'city', 'country', 'trip'];
 
 const axisLabel = (key: string, groupBy: string) => {
   if (groupBy === 'month' && /^\d{4}-\d{2}$/.test(key)) {
     const [y, m] = key.split('-').map(Number);
     return `${monthNames[m - 1].slice(0, 3)} ${y}`;
   }
-  if (groupBy === 'category' && key.includes('=')) return key.split('=')[1] || key;
+  if ((groupBy === 'category' || groupBy === 'country') && key.includes('=')) return key.split('=')[1] || key;
   return key;
 };
 
@@ -500,10 +608,13 @@ const chartResponse = (spec: ChatChart, matched: number) => ({
   _chart: spec,
 });
 
-const showChart = ({ items, currency = '' }: ToolContext, args: Args) => {
+const showChart = ({ items, sharePlaces, currency = '' }: ToolContext, args: Args) => {
   const chart = String(args.chart || '') as ChatChartType;
   const groupBy = String(args.groupBy || '');
   const splitBy = args.splitBy ? String(args.splitBy) : '';
+  if (placeQuery(args) && !sharePlaces) {
+    return { error: 'The user disabled sharing places with the assistant.' };
+  }
   if (!CHART_TYPES.includes(chart)) return { error: 'chart must be column, line or pie' };
   if (!CHART_GROUPS.includes(groupBy)) return { error: 'Unsupported groupBy' };
   if (splitBy && splitBy !== 'category') return { error: 'splitBy must be category' };
@@ -613,6 +724,7 @@ const executors: Record<string, (ctx: ToolContext, args: Args) => Record<string,
   get_budget_status: budgetOverview,
   detect_spend_spikes: spendSpikes,
   get_savings_rate_trend: savingsTrend,
+  get_trip_summary: tripSummary,
   show_chart: showChart,
 };
 
@@ -634,5 +746,6 @@ export const TOOL_LABELS: Record<string, string> = {
   get_budget_status: 'Checking budgets',
   detect_spend_spikes: 'Looking for spending spikes',
   get_savings_rate_trend: 'Tracking the savings rate',
+  get_trip_summary: 'Summarizing the trip',
   show_chart: 'Building a chart',
 };

@@ -30,7 +30,7 @@ import {
 } from '../../ai/suggestedPrompts';
 import { buildDataPrompts } from '../../ai/dataPrompts';
 import { getAiItems } from '../../ai/data';
-import { getShareDescriptions } from '../../ai/storage';
+import { getShareDescriptions, getSharePlaces } from '../../ai/storage';
 import { useData } from '../../context';
 import { ChatMessage } from '../../ai/chatSession';
 import {
@@ -242,7 +242,7 @@ const Chat: React.FC<{ apiKey: string; dataLoading: boolean }> = ({
     () =>
       setSuggestions(
         pickSuggestedPrompts(
-          buildDataPrompts(getAiItems(data.raw || []), getShareDescriptions())
+          buildDataPrompts(getAiItems(data.raw || []), getShareDescriptions(), getSharePlaces())
         )
       ),
     [data.raw]

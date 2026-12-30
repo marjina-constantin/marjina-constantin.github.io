@@ -24,6 +24,7 @@ import { AuthState } from './types/types';
 import { initializeAuthErrorHandler } from './utils/authErrorHandler';
 import { refreshStatus, useEncryptionState } from './crypto/encryptionState';
 import { refreshTagCatalog } from './tags/store';
+import { refreshTrips } from './trips/store';
 import KeyNeededScreen from './components/privacy/KeyNeededScreen';
 import MigrationProgress from './components/privacy/MigrationProgress';
 import BiometricLockGate from './components/privacy/BiometricLockGate';
@@ -40,6 +41,14 @@ const EncryptionGate: React.FC<{ children: React.ReactNode }> = ({ children }) =
       refreshTagCatalog();
     }
   }, [token]);
+
+  // Runs again once the key is entered, because locked trips can't be read without it.
+  useEffect(() => {
+    if (!token) return;
+    refreshTrips();
+    window.addEventListener('online', refreshTrips);
+    return () => window.removeEventListener('online', refreshTrips);
+  }, [token, hasKey]);
 
   if (userIsLoggedIn && status && status !== 'off' && !hasKey) {
     return <KeyNeededScreen />;

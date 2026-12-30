@@ -11,7 +11,19 @@ import {
 import { TransactionOrIncomeItem } from '../types/types';
 import { isOnline, generateTempId, scheduleBackgroundSync } from './syncService';
 import { ROOT_URL } from './constants';
+import { LOCATION_FIELD, locationText, parseLocation } from '../location/model';
 import { getSession, isWriteBlocked, writeBlockedMessage } from '../crypto/encryptionState';
+
+// An edit that doesn't mention the location keeps the one the item has. An empty value removes it.
+// `queued` is the unsent edit being replaced, which may be the only place a removal is recorded.
+function keepLocation(formData: any, existingItem: TransactionOrIncomeItem, queued?: any): any {
+  if (formData[LOCATION_FIELD] !== undefined) {
+    return formData;
+  }
+  const existing = locationText(existingItem.loc);
+  const value = existing ? [existing] : queued?.[LOCATION_FIELD];
+  return value === undefined ? formData : { ...formData, [LOCATION_FIELD]: value };
+}
 
 // Convert form data to TransactionOrIncomeItem format
 function convertFormDataToItem(
@@ -38,6 +50,7 @@ function convertFormDataToItem(
   // Set updated timestamp to current time for offline changes
   const updated = now;
   const failed = existingItem?.failed || false;
+  const loc = parseLocation(formData[LOCATION_FIELD]?.[0]);
 
   return {
     id,
@@ -49,6 +62,7 @@ function convertFormDataToItem(
     cr: created,
     updated,
     failed,
+    loc,
   };
 }
 
@@ -110,7 +124,11 @@ export async function updateItemOffline(
     onError(writeBlockedMessage());
     return;
   }
-  const updatedItem = convertFormDataToItem(formData, itemId, existingItem);
+  const updatedItem = convertFormDataToItem(
+    keepLocation(formData, existingItem),
+    itemId,
+    existingItem
+  );
   // Preserve original created timestamp, but update the item
   updatedItem.cr = existingItem.cr;
   updatedItem.failed = false;
@@ -123,18 +141,19 @@ export async function updateItemOffline(
     const existingOperations = await getQueueOperationsByItemId(itemId);
     const pendingAdd = existingOperations.find((op) => op.type === 'add');
     const pendingUpdate = existingOperations.find((op) => op.type === 'update');
+    const data = keepLocation(formData, existingItem, (pendingAdd || pendingUpdate)?.data);
 
     if (pendingAdd) {
       const updatedOperation = {
         ...pendingAdd,
-        data: formData,
+        data,
         timestamp: Date.now(),
       };
       await updateQueueOperation(updatedOperation);
     } else if (pendingUpdate) {
       const updatedOperation = {
         ...pendingUpdate,
-        data: formData,
+        data,
         timestamp: Date.now(),
       };
       await updateQueueOperation(updatedOperation);
@@ -145,7 +164,7 @@ export async function updateItemOffline(
         type: 'update',
         itemType: formData.type === 'transaction' ? 'transaction' : 'incomes',
         itemId: itemId,
-        data: formData,
+        data,
         url: `${ROOT_URL}/node/${itemId}?_format=json`,
         method: 'PATCH',
         timestamp: Date.now(),

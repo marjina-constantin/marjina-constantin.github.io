@@ -21,6 +21,14 @@ export const setShareDescriptions = (value: boolean) => {
   localStorage.setItem(AI_STORAGE_KEYS.shareDescriptions, String(value));
 };
 
+/** City, country and trip names in the assistant. Default on. */
+export const getSharePlaces = (): boolean =>
+  localStorage.getItem(AI_STORAGE_KEYS.sharePlaces) !== 'false';
+
+export const setSharePlaces = (value: boolean) => {
+  localStorage.setItem(AI_STORAGE_KEYS.sharePlaces, String(value));
+};
+
 export interface AiUsage {
   date: string;
   requests: number;

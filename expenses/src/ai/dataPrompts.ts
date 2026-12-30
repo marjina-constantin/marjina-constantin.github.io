@@ -72,7 +72,11 @@ const tagsOf = (item: AiItem) => extractHashtags(item.desc).map((t) => t.toLower
  * Personal, context-aware questions computed locally (no AI request).
  * Each one is only produced when the data actually shows the pattern.
  */
-export const buildDataPrompts = (items: AiItem[], shareDescriptions: boolean): DataPrompt[] => {
+export const buildDataPrompts = (
+  items: AiItem[],
+  shareDescriptions: boolean,
+  sharePlaces = false
+): DataPrompt[] => {
   const expenses = items.filter((i) => i.kind === 'expense');
   const incomes = items.filter((i) => i.kind === 'income');
   if (expenses.length < 20) return [];
@@ -274,6 +278,13 @@ export const buildDataPrompts = (items: AiItem[], shareDescriptions: boolean): D
   const top = topEntry(sumBy(inMonths(expenses, lastMonth, lastMonth), (i) => i.cat));
   if (top && categoryLabel(top[0])) {
     add(1, `Pe ce anume am cheltuit la ${categoryLabel(top[0])} în ${monthName(lastMonth)}?`);
+  }
+
+  if (sharePlaces) {
+    const city = topEntry(sumBy(expenses.filter((item) => item.city), (item) => item.city));
+    if (city) add(2, `Cât am cheltuit în ${city[0]} și pe ce?`);
+    const trip = topEntry(sumBy(expenses.filter((item) => item.tripName), (item) => item.tripName));
+    if (trip) add(2, `Fă-mi un rezumat al tripului ${trip[0]}`);
   }
 
   return prompts;

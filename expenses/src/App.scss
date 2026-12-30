@@ -490,6 +490,13 @@ input[type='submit'] {
   margin: 0 auto;
   margin-top: 40px;
 
+  .place-hint {
+    margin: -0.85rem 0 1rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   input,
   textarea,
   select {
@@ -2618,6 +2625,23 @@ html.hide-amounts {
       }
     }
 
+    .transaction-place {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      margin-top: 0.2rem;
+      max-width: 100%;
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--text-secondary);
+
+      svg {
+        flex-shrink: 0;
+        color: var(--accent-color);
+      }
+    }
+
     .transaction-price {
       font-size: 1.125rem;
       font-weight: 700;
@@ -4389,6 +4413,590 @@ html.hide-amounts {
   > .button-secondary {
     width: 100%;
   }
+}
+
+.location-field {
+  margin-bottom: 20px;
+  text-align: left;
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    @include radius($border-radius-sm);
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    color: var(--text-secondary);
+
+    &.has-place {
+      border: 1px solid var(--surface-border-strong);
+      background: var(--surface-1);
+      color: var(--text-primary);
+
+      svg:first-child {
+        color: var(--accent-color);
+      }
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+  }
+
+  &__main {
+    gap: 0.45rem;
+    min-width: 0;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__clear {
+    flex-shrink: 0;
+    padding: 0 0.65rem 0 0.25rem;
+
+    svg:first-child {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  &__hint {
+    margin: 0.4rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  &__editor {
+    margin-top: 0.75rem;
+  }
+
+  &__locate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+  }
+}
+
+// Fixed width: the longest country name would otherwise stretch the whole card
+.location-settings__home {
+  width: 10.5rem;
+}
+
+// =============================================================================
+// TRIPS
+// =============================================================================
+
+.trip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    font-style: normal;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.trip-section {
+  padding: 0 1.5rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+
+  @media (max-width: 640px) {
+    padding: 0 1rem;
+  }
+
+  h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+}
+
+.trip-card {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 0.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--surface-highlight);
+  @include radius($border-radius-lg);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+
+  &.is-active {
+    border-color: color-mix(in srgb, var(--accent-color) 45%, transparent);
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    svg {
+      flex-shrink: 0;
+      color: var(--accent-color);
+    }
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__total {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  a + &__meta {
+    margin-top: 0.75rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+
+    .button {
+      padding: 0 1.1rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+  }
+}
+
+.trip-budget {
+  margin-top: 0.6rem;
+
+  &__bar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent-color);
+    }
+  }
+
+  &.is-over &__bar span {
+    background: #f87171;
+  }
+
+  &__text {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+}
+
+.trip-top {
+  // Centered, clear of the hide-amounts button and the sync badge in the corners.
+  text-align: center;
+}
+
+.trip-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+// Same look as the category box in the expense list.
+.trip-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  background: var(--category-tint, rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  @include radius($border-radius-md);
+  color: var(--text-primary);
+
+  &--accent {
+    background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+    color: var(--accent-color);
+  }
+}
+
+// Same look as the edit and delete buttons in the expense list.
+.trip-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: rgba(226, 232, 240, 0.22);
+  @include radius($border-radius-md);
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+
+  &--delete {
+    background: rgba(252, 165, 165, 0.22);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: #f3f1ec;
+      color: #16181d;
+    }
+
+    &--delete:hover {
+      background: #8c4d47;
+      color: #f6ecea;
+    }
+  }
+}
+
+.trip-hero {
+  margin-bottom: 0;
+  padding: 1rem;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    h2 {
+      flex: 1;
+      min-width: 0;
+      margin: 0 0.25rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+      color: var(--accent-color);
+    }
+  }
+
+  .trip-budget {
+    margin-top: 0.9rem;
+  }
+}
+
+.trip-section--map {
+  margin-bottom: 1rem;
+}
+
+.trip-map {
+  position: relative;
+
+  &__modes {
+    width: auto;
+    margin: 0 auto 0.75rem;
+    max-width: 16rem;
+  }
+
+  &__stage,
+  &--pending {
+    position: relative;
+    height: 280px;
+    @include radius($border-radius-lg);
+    overflow: hidden;
+    background: #0c1424;
+    border: 1px solid var(--surface-border);
+    touch-action: none;
+
+    @media (max-width: 640px) {
+      height: 240px;
+    }
+  }
+
+  &--compact &__stage,
+  &--compact#{&}--pending {
+    height: 200px;
+
+    @media (max-width: 640px) {
+      height: 180px;
+    }
+  }
+
+  &--heat &__stage,
+  &--heat#{&}--pending {
+    width: 100%;
+    height: 380px;
+    background: var(--surface-1);
+    border-color: var(--surface-border-strong);
+    box-shadow: var(--surface-highlight);
+
+    @media (max-width: 640px) {
+      height: 260px;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 85% 70% at 50% 42%,
+        transparent 38%,
+        color-mix(in srgb, var(--bg-color) 48%, transparent) 100%
+      );
+    }
+  }
+
+  &__canvas {
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.55s ease;
+
+    .maplibregl-ctrl-logo,
+    .maplibregl-ctrl-attrib {
+      display: none;
+    }
+  }
+
+  &.is-ready &__canvas {
+    opacity: 1;
+  }
+
+  &__veil,
+  &--pending::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: var(--bg-color);
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.05) 45%,
+      transparent 70%
+    );
+    background-size: 220% 100%;
+    animation: trip-map-sheen 1.6s ease-in-out infinite;
+  }
+
+  &__veil {
+    z-index: 2;
+    transition: opacity 0.45s ease;
+  }
+
+  &.is-ready &__veil {
+    opacity: 0;
+  }
+
+  &__error,
+  &__hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+}
+
+@keyframes trip-map-sheen {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+.trip-section--list {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.trip-choose {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-color);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trip-delete-note {
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.trip-form {
+  text-align: left;
+
+  &__label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  &__countries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.4rem 0;
+  }
+
+  &__hint {
+    margin: -12px 0 20px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  &__error {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: #f87171;
+  }
+}
+
+.trip-picker {
+  margin-top: 40px;
+  text-align: left;
+
+  h2 {
+    margin-bottom: 0.25rem;
+  }
+
+  &__trip {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0 0.15rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  &__list {
+    max-height: 50vh;
+    margin: 0.75rem 0 1rem;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .transaction-list-item {
+    appearance: none;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding-right: 1rem;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:not(.is-picked) {
+      opacity: 0.48;
+    }
+
+    &.is-picked {
+      border-color: color-mix(in srgb, var(--accent-color) 50%, transparent);
+      box-shadow: var(--glow-accent-sm);
+    }
+  }
+
+  &__toggle {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent-color);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.trip-empty {
+  padding: 0 1.5rem;
+  color: var(--text-secondary);
 }
 
 .ai-settings {
