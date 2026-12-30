@@ -1,3 +1,5 @@
+import type { ItemLocation } from '../location/model';
+
 export interface TransactionOrIncomeItem {
   dt: string;
   id: string;
@@ -9,6 +11,7 @@ export interface TransactionOrIncomeItem {
   upd?: number; // Legacy updated timestamp from API
   updated?: number; // Normalized updated timestamp for conflict resolution
   failed?: boolean;
+  loc?: ItemLocation;
 }
 
 export interface Daily {

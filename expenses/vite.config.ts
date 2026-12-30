@@ -27,6 +27,17 @@ export default defineConfig({
         //     },
         //   },
         // ],
+        // Borders and city list: big, rarely needed, never changed under the same name
+        runtimeCaching: [
+          {
+            urlPattern: /\/expenses\/geo\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'geo-data',
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         // Clean up old caches
         cleanupOutdatedCaches: true,
         // Skip waiting for service worker updates

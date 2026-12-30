@@ -7,6 +7,8 @@ export interface PlainPayload {
   dt: string;
   dsc: string;
   cat?: string;
+  /** Location JSON, exactly as stored in field_location. Missing when the item has none. */
+  loc?: string;
 }
 
 export class DecryptError extends Error {
@@ -37,25 +39,26 @@ export const aadFor = (uid: string | number, type: string) => `exp:${VERSION}:${
 export const importKey = (raw: Uint8Array): Promise<CryptoKey> =>
   crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt']);
 
-export const encryptPayload = async (
-  key: CryptoKey,
-  plain: PlainPayload,
-  aad: string
-): Promise<string> => {
+export const isEncryptedText = (text: string) => text.startsWith(`${VERSION}.`);
+
+export const encryptText = async (key: CryptoKey, text: string, aad: string): Promise<string> => {
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
   const ciphertext = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv, additionalData: encoder.encode(aad) },
     key,
-    encoder.encode(JSON.stringify(plain))
+    encoder.encode(text)
   );
   return `${VERSION}.${toBase64Url(iv)}.${toBase64Url(new Uint8Array(ciphertext))}`;
 };
 
-export const decryptPayload = async (
+export const encryptPayload = (key: CryptoKey, plain: PlainPayload, aad: string): Promise<string> =>
+  encryptText(key, JSON.stringify(plain), aad);
+
+export const decryptText = async (
   key: CryptoKey,
   payload: string,
   aad: string
-): Promise<PlainPayload> => {
+): Promise<string> => {
   const [version, ivPart, dataPart] = (payload || '').trim().split('.');
   if (version !== VERSION || !ivPart || !dataPart) {
     throw new DecryptError('Unknown payload format');
@@ -74,7 +77,15 @@ export const decryptPayload = async (
   } catch {
     throw new DecryptError();
   }
-  const parsed = JSON.parse(decoder.decode(plaintext));
+  return decoder.decode(plaintext);
+};
+
+export const decryptPayload = async (
+  key: CryptoKey,
+  payload: string,
+  aad: string
+): Promise<PlainPayload> => {
+  const parsed = JSON.parse(await decryptText(key, payload, aad));
   if (!parsed || parsed.v !== 1 || typeof parsed.sum !== 'string' || typeof parsed.dt !== 'string') {
     throw new DecryptError('Unexpected payload contents');
   }
@@ -84,6 +95,7 @@ export const decryptPayload = async (
     dt: parsed.dt,
     dsc: typeof parsed.dsc === 'string' ? parsed.dsc : '',
     ...(typeof parsed.cat === 'string' ? { cat: parsed.cat } : {}),
+    ...(typeof parsed.loc === 'string' && parsed.loc ? { loc: parsed.loc } : {}),
   };
 };
 
@@ -97,4 +109,5 @@ export const samePlain = (a: PlainPayload, b: PlainPayload) =>
   normalizeSum(a.sum) === normalizeSum(b.sum) &&
   (a.dt || '').slice(0, 10) === (b.dt || '').slice(0, 10) &&
   (a.dsc || '').trim() === (b.dsc || '').trim() &&
-  (a.cat || '') === (b.cat || '');
+  (a.cat || '') === (b.cat || '') &&
+  (a.loc || '') === (b.loc || '');

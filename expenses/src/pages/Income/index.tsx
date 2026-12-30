@@ -1,5 +1,5 @@
 import React, { Suspense, useState, useMemo } from 'react';
-import IncomeForm from '../../components/income/IncomeForm';
+import IncomeForm, { IncomeFormValues } from '../../components/income/IncomeForm';
 import { deleteNode, fetchData } from '../../utils/utils';
 import { useNotification } from '../../context';
 import Modal from '../../components/ui/Modal';
@@ -27,7 +27,7 @@ const Income = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nrOfItemsToShow, setNrOfItemsToShow] = useState(20);
 
-  const [focusedItem, setFocusedItem] = useState({
+  const [focusedItem, setFocusedItem] = useState<IncomeFormValues>({
     nid: '',
     field_date: '',
     field_amount: '',
@@ -43,6 +43,7 @@ const Income = () => {
       field_date: item.dt,
       field_amount: item.sum,
       field_description: item.dsc,
+      loc: item.loc,
     });
     setIsNewModal(false);
     setShowEditModal(true);

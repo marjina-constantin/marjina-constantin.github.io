@@ -25,6 +25,7 @@ import {
 } from './syncCallbacks';
 import { checkAndHandleAuthError } from './authErrorHandler';
 import { ROOT_URL } from './constants';
+import { parseLocation } from '../location/model';
 import { decodeServerItem, encodeNodeBody } from '../crypto/nodeCodec';
 import {
   getEncryptionSnapshot,
@@ -144,6 +145,7 @@ function convertNodeDataToItem(nodeData: any): TransactionOrIncomeItem {
     cr: created,
     updated,
     failed: !!nodeData.failed,
+    loc: parseLocation(nodeData.loc ?? nodeData.field_location?.[0]?.value),
   };
 }
 
@@ -576,6 +578,7 @@ async function pullAndMergeFromServer(
           cr: created,
           updated,
           failed: !!item.failed,
+          loc: parseLocation(item.loc),
         };
         delete plainItem.payload;
         return plainItem;

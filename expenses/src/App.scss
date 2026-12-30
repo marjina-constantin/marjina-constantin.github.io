@@ -4391,6 +4391,89 @@ html.hide-amounts {
   }
 }
 
+.location-field {
+  margin-bottom: 20px;
+  text-align: left;
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    @include radius($border-radius-sm);
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    color: var(--text-secondary);
+
+    &.has-place {
+      border: 1px solid var(--surface-border-strong);
+      background: var(--surface-1);
+      color: var(--text-primary);
+
+      svg:first-child {
+        color: var(--accent-color);
+      }
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+  }
+
+  &__main {
+    gap: 0.45rem;
+    min-width: 0;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__clear {
+    flex-shrink: 0;
+    padding: 0 0.65rem 0 0.25rem;
+
+    svg:first-child {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  &__hint {
+    margin: 0.4rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  &__editor {
+    margin-top: 0.75rem;
+  }
+
+  &__locate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+  }
+}
+
+// Fixed width: the longest country name would otherwise stretch the whole card
+.location-settings__home {
+  width: 10.5rem;
+}
+
 .ai-settings {
   display: flex;
   flex-direction: column;

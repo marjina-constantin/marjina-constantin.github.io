@@ -7,7 +7,17 @@
 import { useSyncExternalStore } from 'react';
 import { ROOT_URL } from '../utils/constants';
 import { getExpensesFromDB, getUserOfflineQueue } from '../utils/indexedDB';
-import { aadFor, decryptPayload, encryptPayload, PlainPayload, samePlain } from './cipher';
+import { locationText } from '../location/model';
+import {
+  aadFor,
+  decryptPayload,
+  decryptText,
+  encryptPayload,
+  encryptText,
+  isEncryptedText,
+  PlainPayload,
+  samePlain,
+} from './cipher';
 import {
   EncryptionStatus,
   forgetKey,
@@ -75,6 +85,7 @@ interface ListRecord {
   sum?: string | null;
   dsc?: string | null;
   cat?: string | null;
+  loc?: unknown;
   payload?: string | null;
 }
 
@@ -317,6 +328,29 @@ const saveStatus = async (status: EncryptionStatus) => {
   setStatus(status);
 };
 
+const TRIPS_FIELD = 'field_trips';
+
+/** Converts the trip list on the user. One value, replaced in one request, so it is never half done. */
+const convertTrips = async (direction: Direction, key: CryptoKey, uid: string) => {
+  const path = `/user/${uid}?_format=json`;
+  const readTrips = (result: RequestResult): string =>
+    (!result.gone && result.data?.[TRIPS_FIELD]?.[0]?.value) || '';
+
+  const current = readTrips(await request('GET', path));
+  if (!current || isEncryptedText(current) === (direction === 'lock')) return;
+
+  const aad = aadFor(uid, 'trips');
+  const next =
+    direction === 'lock' ? await encryptText(key, current, aad) : await decryptText(key, current, aad);
+  if (direction === 'lock' && (await decryptText(key, next, aad)) !== current) {
+    throw new Error('Encryption check failed for your trips.');
+  }
+  const saved = readTrips(await request('PATCH', path, { [TRIPS_FIELD]: [{ value: next }] }));
+  if (saved !== next) {
+    throw new Error("Couldn't convert your trips.");
+  }
+};
+
 // ---------------------------------------------------------------------------
 // Item logic
 // ---------------------------------------------------------------------------
@@ -334,7 +368,13 @@ const itemState = (record: ListRecord): ItemState => {
 };
 
 const plainOf = (record: ListRecord): PlainPayload =>
-  toPlain(record.type, { sum: record.sum, dt: record.dt, dsc: record.dsc, cat: record.cat });
+  toPlain(record.type, {
+    sum: record.sum,
+    dt: record.dt,
+    dsc: record.dsc,
+    cat: record.cat,
+    loc: record.loc,
+  });
 
 const isDone = (state: ItemState, direction: Direction) =>
   state === 'X' || state === (direction === 'lock' ? 'E' : 'P');
@@ -405,7 +445,7 @@ const transformItem = async (
 const cleanupItem = async (direction: Direction, record: ListRecord) => {
   const body =
     direction === 'lock'
-      ? encryptedNodeShell(record.type)
+      ? encryptedNodeShell(record.type, !!locationText(record.loc))
       : { type: record.type, field_encrypted_payload: [] };
   await patchNode(record, body);
   setScore(record.id, SCORE_DONE);
@@ -575,6 +615,7 @@ export const startTransition = async (direction: Direction, options: StartOption
       return;
     }
 
+    await convertTrips(direction, key, session.uid);
     await saveStatus(direction === 'lock' ? 'on' : 'off');
     if (direction === 'unlock') {
       forgetKey();

@@ -40,6 +40,7 @@ const Home = () => {
       field_amount: item.sum,
       field_category: item.cat,
       field_description: item.dsc,
+      loc: item.loc,
     });
     setIsNewModal(false);
     setShowFormModal(true);
