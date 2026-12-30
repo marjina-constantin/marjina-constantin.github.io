@@ -5,10 +5,9 @@ import {
   useData,
   useNotification,
 } from '../../context';
-import CategoryPicker from './CategoryPicker';
 import { activeTags } from '../../tags/catalog';
 import { useTagCatalog } from '../../tags/store';
-import { notificationType } from '../../utils/constants';
+import { categories, notificationType } from '../../utils/constants';
 import { AuthState, DataState, TransactionOrIncomeItem } from '../../types/types';
 import { ButtonSpinner } from '../ui/LoadingSpinner';
 import { addItemOffline, updateItemOffline } from '../../utils/offlineAPI';
@@ -206,11 +205,18 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           value={formState.field_date}
           onChange={handleChange}
         />
-        <CategoryPicker
+        <select
+          required
           name="field_category"
           value={formState.field_category}
           onChange={handleChange}
-        />
+        >
+          {categories.map((category, id) => (
+            <option key={id} value={category.value}>
+              {category.label}
+            </option>
+          ))}
+        </select>
         <textarea
           placeholder="Description"
           name="field_description"
