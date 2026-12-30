@@ -12,6 +12,7 @@ import { useListItems } from '../../hooks/useListItems';
 import { useFlipList } from '../../hooks/useFlipList';
 import ItemSyncIndicator from '../sync/ItemSyncIndicator';
 import HashtagText from '../ui/HashtagText';
+import PlaceLine from '../location/PlaceLine';
 import BudgetRings from '../budgets/BudgetRings';
 
 interface TransactionListProps {
@@ -21,9 +22,13 @@ interface TransactionListProps {
   onDelete: (id: string) => void;
   changedItems?: any;
   handleClearChangedItem?: any;
+  /** Shows the month's totals and budgets above the list. Without it, only the list. */
   month?: string;
   total?: number;
   incomeTotals?: { [month: string]: number };
+  sortable?: boolean;
+  /** City or country under the description, when the item has a place. */
+  showPlace?: boolean;
 }
 
 const TransactionList: React.FC<TransactionListProps> = ({
@@ -36,6 +41,8 @@ const TransactionList: React.FC<TransactionListProps> = ({
   month,
   total,
   incomeTotals,
+  sortable = true,
+  showPlace = false,
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [categoryTipId, setCategoryTipId] = useState<string | null>(null);
@@ -78,7 +85,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
   return (
     <>
       {/* Stats Cards */}
-      <div className="stats-grid">
+      {month && <div className="stats-grid">
         <StatCard
           icon={<Wallet />}
           value={total || 0}
@@ -98,17 +105,19 @@ const TransactionList: React.FC<TransactionListProps> = ({
             label="Profit"
           />
         )}
-      </div>
+      </div>}
 
-      <BudgetRings monthLabel={month} />
+      {month && <BudgetRings monthLabel={month} />}
 
       {/* Transaction List */}
       <div className="transaction-list-component" ref={listRef}>
-        <SortControls
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onSort={handleSort}
-        />
+        {sortable && (
+          <SortControls
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={handleSort}
+          />
+        )}
 
         {sortedItems.map((transaction) => {
           const changeType = changedItems[transaction.id]?.type;
@@ -181,6 +190,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
                     <HashtagText text={transaction.dsc || ''} />
                     <ItemSyncIndicator itemId={transaction.id} failed={transaction.failed} />
                   </div>
+                  {showPlace && <PlaceLine location={transaction.loc} />}
                 </div>
                 {/* Price */}
                 <div className="transaction-price">{formatNumber(transaction.sum)}</div>

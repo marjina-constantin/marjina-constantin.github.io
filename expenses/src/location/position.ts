@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { ItemLocation } from './model';
 import { resolvePlace } from './geo';
 
@@ -18,6 +19,7 @@ export const getManualLocation = () => localStorage.getItem(MANUAL_KEY) === 'tru
 export const setManualLocation = (value: boolean) => localStorage.setItem(MANUAL_KEY, String(value));
 
 let last: { at: number; location: ItemLocation } | null = null;
+const listeners = new Set<() => void>();
 
 /** The position found in the last few minutes, so a quick second item doesn't wait for GPS. */
 export const recentLocation = (): ItemLocation | undefined =>
@@ -61,5 +63,27 @@ export const locate = async (): Promise<ItemLocation> => {
     src: 'gps',
   };
   last = { at: Date.now(), location };
+  listeners.forEach((listener) => listener());
   return location;
 };
+
+/** Looks up the position without ever showing a prompt: only if the user allowed it before. */
+export const locateQuietly = async () => {
+  if (!getAutoLocation() || recentLocation()) return;
+  try {
+    const { state } = await navigator.permissions.query({ name: 'geolocation' });
+    if (state === 'granted') await locate();
+  } catch {
+    // No permissions API, or no position right now: the next form will ask.
+  }
+};
+
+/** The last place found since the app was opened. */
+export const useLastLocation = (): ItemLocation | undefined =>
+  useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => last?.location
+  );

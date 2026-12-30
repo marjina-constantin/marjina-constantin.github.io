@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { LocateFixed, MapPin, X } from 'lucide-react';
+import { LocateFixed, MapPin, Plane, X } from 'lucide-react';
 import { ItemLocation } from '../../location/model';
 import { City, citiesOf, countryName, countryOptions } from '../../location/geo';
 import {
@@ -17,6 +17,30 @@ interface LocationFieldProps {
   isNew: boolean;
   state: ItemLocationState;
 }
+
+/** Trips that cover the date of the expense. Tapping the selected one takes the expense out. */
+export const TripChips = ({ state }: { state: ItemLocationState }) => {
+  if (!state.tripOptions.length) return null;
+  return (
+    <div className="location-field trip-chips">
+      {state.tripOptions.map((trip) => {
+        const selected = state.tripId === trip.id;
+        return (
+          <button
+            key={trip.id}
+            type="button"
+            className={`filters__tag trip-chips__chip${selected ? ' filters__tag--selected' : ''}`}
+            aria-pressed={selected}
+            onClick={() => state.chooseTrip(selected ? null : trip.id)}
+          >
+            <Plane size={14} aria-hidden />
+            <span>{trip.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 const LocationField = ({ isNew, state }: LocationFieldProps) => {
   const { location, status, detect, locateNow, choose, isToday } = state;
@@ -84,7 +108,7 @@ const LocationField = ({ isNew, state }: LocationFieldProps) => {
           onLocate={async () => {
             const found = await locateNow();
             if (found) {
-              choose({ ...found, ...(location?.trip ? { trip: location.trip } : {}) });
+              choose(found);
               setEditing(false);
             }
           }}
@@ -131,7 +155,6 @@ const LocationEditor = ({ location, locating, onChange, onLocate }: LocationEdit
       ...(nextCc ? { cc: nextCc } : {}),
       ...(city ? { city } : {}),
       src: 'manual',
-      ...(location?.trip ? { trip: location.trip } : {}),
     });
   };
 

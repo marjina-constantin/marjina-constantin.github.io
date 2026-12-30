@@ -7,6 +7,7 @@ import {
 import { AuthState } from '../../types/types';
 import { fetchData } from '../../utils/utils';
 import { refreshTagCatalog } from '../../tags/store';
+import { refreshTrips } from '../../trips/store';
 import PullToRefresh from '../ui/PullToRefresh';
 
 const AppPullToRefresh: React.FC<{ children: React.ReactNode }> = ({
@@ -22,6 +23,7 @@ const AppPullToRefresh: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
     refreshTagCatalog();
+    refreshTrips();
     return fetchData(
       token,
       dataDispatch,

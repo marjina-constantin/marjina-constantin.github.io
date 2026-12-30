@@ -70,11 +70,11 @@ const IncomeForm: React.FC<IncomeFormProps> = ({
       [event.target.name]: value,
     });
   };
-  const itemLocation = useItemLocation(
-    formType === 'add',
-    formState.field_date,
-    values.loc
-  );
+  const itemLocation = useItemLocation({
+    isNew: formType === 'add',
+    date: formState.field_date,
+    initial: values.loc,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

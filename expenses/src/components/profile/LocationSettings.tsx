@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { useNotification } from '../../context';
 import { notificationType } from '../../utils/constants';
 import { countryName, countryOptions } from '../../location/geo';
-import { fetchHomeCountry, saveHomeCountry } from '../../location/homeCountry';
+import { saveHomeCountry, useTrips } from '../../trips/store';
 import {
   getAutoLocation,
   getManualLocation,
@@ -19,22 +19,9 @@ const LocationSettings = () => {
   const countries = useMemo(countryOptions, []);
   const [auto, setAuto] = useState(() => getAutoLocation() === true);
   const [manual, setManual] = useState(getManualLocation);
-  const [home, setHome] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchHomeCountry()
-      .then((cc) => {
-        if (!cancelled) setHome(cc);
-      })
-      .catch(() => {
-        // Stays disabled: saving over an unknown value would be a guess.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Stays disabled until the server answers: saving over an unknown value would be a guess.
+  const { home } = useTrips();
+  const [saving, setSaving] = useState<string | null>(null);
 
   const toggleAuto = async (enabled: boolean) => {
     setAutoLocation(enabled);
@@ -56,17 +43,14 @@ const LocationSettings = () => {
   };
 
   const changeHome = async (cc: string) => {
-    const previous = home;
-    setHome(cc);
-    setSaving(true);
+    setSaving(cc);
     try {
       await saveHomeCountry(cc);
       showNotification('Home country saved.', notificationType.SUCCESS);
     } catch {
-      setHome(previous);
       showNotification("Couldn't save your home country. Try again.", notificationType.ERROR);
     }
-    setSaving(false);
+    setSaving(null);
   };
 
   const summary = [home ? countryName(home) : '', auto ? 'Automatic' : manual ? 'By hand' : 'Off']
@@ -80,8 +64,8 @@ const LocationSettings = () => {
           <span>Home country</span>
           <select
             className="ai-settings__select location-settings__home"
-            value={home ?? ''}
-            disabled={home === null || saving}
+            value={saving ?? home ?? ''}
+            disabled={home === null || saving !== null}
             onChange={(event) => changeHome(event.target.value)}
           >
             <option value="">Not set</option>

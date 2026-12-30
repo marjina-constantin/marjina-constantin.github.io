@@ -14,7 +14,7 @@ import { addItemOffline, updateItemOffline } from '../../utils/offlineAPI';
 import { getItemFromDB } from '../../utils/indexedDB';
 import { fetchData, extractHashtags, addTagToText, removeTagFromText, hasTag } from '../../utils/utils';
 import { useItemLocation } from '../../location/useItemLocation';
-import LocationField from '../location/LocationField';
+import LocationField, { TripChips } from '../location/LocationField';
 
 interface TransactionFormProps {
   formType: 'add' | 'edit';
@@ -56,11 +56,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       setSelectedTags([]);
     }
   };
-  const itemLocation = useItemLocation(
-    formType === 'add',
-    formState.field_date,
-    values?.loc
-  );
+  const itemLocation = useItemLocation({
+    isNew: formType === 'add',
+    date: formState.field_date,
+    initial: values?.loc,
+    withTrips: true,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -251,6 +252,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           </div>
         ) : null}
         <LocationField isNew={formType === 'add'} state={itemLocation} />
+        <TripChips state={itemLocation} />
         <button type="submit" disabled={isSubmitting} className="button w-100">
           {isSubmitting ? (
             <ButtonSpinner />

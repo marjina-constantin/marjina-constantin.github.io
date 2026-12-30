@@ -1,6 +1,6 @@
 # Plan: Locație și Trips pentru Expenses App
 
-> Status: **pașii 1–3 din §9 sunt implementați** (câmpuri și API, `loc` prin sync și criptare, colectare în formulare și Profile). Frontend-ul e testat contra unui server simulat, încă nu pe un cont real. Urmează pasul 4 (trips).
+> Status: **pașii 1–4 din §9 sunt implementați** (câmpuri și API, `loc` prin sync și criptare, colectare în formulare și Profile, trips cu pagină proprie și card pe Home). Pasul 4 e testat contra unui server simulat, încă nu pe un cont real. Filtrul pe trip din lista de pe Home nu e făcut: logica lui stă în `context/reducer.ts`, care nu e în §8. Urmează pasul 5 (hărți și statistici).
 > Datele geografice stau în `public/geo/`: granițe din `world-atlas` 50m (Natural Earth; Crimeea la UA) și orașe din GeoNames `cities5000` fără cartiere (CC BY 4.0). La o versiune nouă se schimbă numele fișierului, fiindcă cele vechi rămân în cache.
 > Țara vine din granițe, nu din cel mai apropiat oraș: pe 206 localități mici din Moldova, prima variantă a greșit 8, a doua 23.
 > `field_location` se trimite doar pentru itemele care au (sau au avut) locație, deci restul trimit exact același body ca înainte.

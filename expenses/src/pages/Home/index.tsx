@@ -6,6 +6,7 @@ import ConfirmDeleteModal from '../../components/ui/ConfirmDeleteModal';
 import TransactionForm from '../../components/transactions/TransactionForm';
 import TransactionList from '../../components/transactions/TransactionList';
 import Filters from '../../components/transactions/Filters';
+import HomeTripCard from '../../components/trips/HomeTripCard';
 import { notificationType, categories } from '../../utils/constants';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { TransactionOrIncomeItem } from '../../types/types';
@@ -170,6 +171,7 @@ const Home = () => {
       </Modal>
       <h2 className="page-title">{currentMonth || 'Expenses'}</h2>
       <Filters />
+      {!isFiltered && <HomeTripCard raw={data.raw} />}
 
       {loading && <PageLoader />}
 
