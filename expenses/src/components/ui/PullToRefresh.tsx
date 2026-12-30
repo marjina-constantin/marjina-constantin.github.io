@@ -54,7 +54,7 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, children }) =>
 
     const blockedTarget = (target: EventTarget | null) => {
       const node = target instanceof Element ? target : null;
-      return !!node?.closest('.modal-window, .biometric-lock');
+      return !!node?.closest('.modal-window, .biometric-lock, .trip-map');
     };
 
     const onTouchStart = (event: TouchEvent) => {

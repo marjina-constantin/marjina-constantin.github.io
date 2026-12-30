@@ -91,6 +91,27 @@ const loadShapes = once(async (): Promise<Shape[]> => {
   );
 });
 
+const simplifyRing = (ring: Ring): Ring => {
+  const step = ring.length > 80 ? 4 : ring.length > 24 ? 2 : 1;
+  if (step === 1) return ring;
+  const out: Ring = [];
+  for (let i = 0; i < ring.length - 1; i += step) out.push(ring[i]);
+  const [lng, lat] = ring[0];
+  const last = out[out.length - 1];
+  if (!last || last[0] !== lng || last[1] !== lat) out.push([lng, lat]);
+  return out;
+};
+
+/** One MultiPolygon per country, for the trip maps. Coarser than the geocoder rings. */
+export const countryPolygons = async (): Promise<{ cc: string; polygons: Ring[][] }[]> => {
+  const grouped = new Map<string, Ring[][]>();
+  for (const shape of await loadShapes()) {
+    if (!grouped.has(shape.cc)) grouped.set(shape.cc, []);
+    grouped.get(shape.cc)!.push(shape.rings.map(simplifyRing));
+  }
+  return [...grouped].map(([cc, polygons]) => ({ cc, polygons }));
+};
+
 const loadCityText = once(async () => (await download('cities-v1.txt')).text());
 
 const parseCities = (block: string): City[] =>

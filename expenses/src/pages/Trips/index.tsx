@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarDays, Globe, Plane, Plus } from 'lucide-react';
+import { CalendarDays, Globe, MapPin, Plane, Plus } from 'lucide-react';
 import { useDataFetcher } from '../../hooks/useDataFetcher';
 import { formatNumber } from '../../utils/utils';
 import { countryName } from '../../location/geo';
@@ -13,12 +13,15 @@ import {
   tripStats,
   visibleTrips,
 } from '../../trips/model';
+import { travelWorld } from '../../trips/world';
 import { useTrips } from '../../trips/store';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
 import Modal from '../../components/ui/Modal';
 import StatCard from '../../components/ui/StatCard';
 import TripDetail from '../../components/trips/TripDetail';
 import TripForm from '../../components/trips/TripForm';
+
+const TripMap = React.lazy(() => import('../../components/trips/TripMap'));
 
 const IGNORED_KEY = 'tripPeriodsIgnored';
 
@@ -47,6 +50,10 @@ const Trips = () => {
     () => suggestPeriods(data.raw || [], trips).filter(({ start }) => !ignored.includes(start)),
     [data.raw, trips, ignored]
   );
+  const world = useMemo(
+    () => travelWorld(data.raw || [], trips, home),
+    [data.raw, trips, home]
+  );
 
   const ignore = (start: string) => {
     const next = [...ignored, start];
@@ -72,23 +79,28 @@ const Trips = () => {
   }
 
   const started = list.filter(({ trip }) => trip.start <= today);
-  const countries = new Set(
-    started.flatMap(({ stats }) => stats.countries).filter((cc) => cc !== home)
-  );
 
   return (
     <>
       <h2 className="page-title">Trips</h2>
       {started.length > 0 && (
-        <div className="stats-grid">
-          <StatCard icon={<Plane />} value={started.length} label="Trips" />
-          <StatCard
-            icon={<CalendarDays />}
-            value={started.reduce((sum, { stats }) => sum + stats.days, 0)}
-            label="Days"
-          />
-          <StatCard icon={<Globe />} value={countries.size} label="Countries" />
-        </div>
+        <>
+          <div className="trip-section trip-section--map">
+            <Suspense fallback={<div className="trip-map trip-map--pending" />}>
+              <TripMap countries={world.countries} points={world.points} />
+            </Suspense>
+          </div>
+          <div className="stats-grid">
+            <StatCard icon={<Plane />} value={started.length} label="Trips" />
+            <StatCard
+              icon={<CalendarDays />}
+              value={started.reduce((sum, { stats }) => sum + stats.days, 0)}
+              label="Days"
+            />
+            <StatCard icon={<Globe />} value={world.countries.length} label="Countries" />
+            <StatCard icon={<MapPin />} value={world.cities.length} label="Cities" />
+          </div>
+        </>
       )}
 
       {list.length > 0 ? (

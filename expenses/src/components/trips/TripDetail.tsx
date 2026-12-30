@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays,
   ChevronLeft,
@@ -15,7 +15,7 @@ import { AuthState } from '../../types/types';
 import { categories, notificationType } from '../../utils/constants';
 import { deleteNode, fetchData, formatNumber } from '../../utils/utils';
 import { countryName } from '../../location/geo';
-import { Trip, localToday, periodLabel, tripStats } from '../../trips/model';
+import { Trip, dayOf, localToday, periodLabel, tripStats } from '../../trips/model';
 import { deleteTrip } from '../../trips/store';
 import ConfirmDeleteModal from '../ui/ConfirmDeleteModal';
 import Modal from '../ui/Modal';
@@ -25,6 +25,8 @@ import TransactionList from '../transactions/TransactionList';
 import TripBudget from './TripBudget';
 import TripForm from './TripForm';
 import TripPicker from './TripPicker';
+
+const TripMap = React.lazy(() => import('./TripMap'));
 
 interface TripDetailProps {
   trip: Trip;
@@ -42,11 +44,36 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const stats = useMemo(() => tripStats(data.raw || [], trip), [data.raw, trip]);
-  const editItem = stats.items.find((item) => item.id === editId);
-  const deleteItem = stats.items.find((item) => item.id === deleteId);
+  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+  const visibleRaw = useMemo(
+    () => (data.raw || []).filter((item) => !hiddenIds.includes(item.id)),
+    [data.raw, hiddenIds]
+  );
+  const stats = useMemo(() => tripStats(visibleRaw, trip), [visibleRaw, trip]);
+  const editItem = (data.raw || []).find((item) => item.id === editId);
+  const deleteItem = (data.raw || []).find((item) => item.id === deleteId);
   const started = trip.start <= localToday();
   const places = [...stats.countries.map(countryName), ...stats.cities].join(' · ');
+  const points = useMemo(
+    () =>
+      stats.items
+        .filter((item) => item.loc?.lat !== undefined && item.loc?.lng !== undefined)
+        .sort((a, b) => dayOf(a).localeCompare(dayOf(b)))
+        .map((item) => ({
+          id: item.id,
+          lat: item.loc!.lat as number,
+          lng: item.loc!.lng as number,
+        })),
+    [stats.items]
+  );
+
+  useEffect(() => {
+    const live = new Set((data.raw || []).map((item) => item.id));
+    setHiddenIds((ids) => {
+      const next = ids.filter((id) => live.has(id));
+      return next.length === ids.length ? ids : next;
+    });
+  }, [data.raw]);
   const close = () => setModal(null);
 
   // The list animates removed expenses, so it only gets the ones from this trip.
@@ -65,14 +92,17 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
 
   const confirmDelete = () => {
     if (!deleteId) return;
+    const id = deleteId;
     setDeleting(true);
-    deleteNode(deleteId, token, (response: Response) => {
+    setHiddenIds((current) => (current.includes(id) ? current : [...current, id]));
+    deleteNode(id, token, (response: Response) => {
       setDeleting(false);
       setDeleteId(null);
       if (response.ok) {
         showNotification('Expense deleted.', notificationType.SUCCESS);
         refresh();
       } else {
+        setHiddenIds((current) => current.filter((itemId) => itemId !== id));
         showNotification("Couldn't delete this expense. Try again.", notificationType.ERROR);
       }
     });
@@ -128,6 +158,14 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
           <TripBudget total={stats.total} budget={trip.budget} />
         </div>
       </div>
+
+      {(stats.countries.length > 0 || points.length > 0) && (
+        <div className="trip-section trip-section--map">
+          <Suspense fallback={<div className="trip-map trip-map--compact trip-map--pending" />}>
+            <TripMap countries={stats.countries} points={points} route compact modes={['map']} />
+          </Suspense>
+        </div>
+      )}
 
       <div className="stats-grid">
         <StatCard icon={<Wallet />} value={stats.total} label="Spent" />

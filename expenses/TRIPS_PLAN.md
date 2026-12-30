@@ -1,6 +1,6 @@
 # Plan: Locație și Trips pentru Expenses App
 
-> Status: **pașii 1–4 din §9 sunt implementați** (câmpuri și API, `loc` prin sync și criptare, colectare în formulare și Profile, trips cu pagină proprie și card pe Home). Pasul 4 e testat contra unui server simulat, încă nu pe un cont real. Filtrul pe trip din lista de pe Home nu e făcut: logica lui stă în `context/reducer.ts`, care nu e în §8. Urmează pasul 5 (hărți și statistici).
+> Status: **pașii 1–5 din §9 sunt implementați**. Filtrul pe trip din lista de pe Home nu e făcut: logica lui stă în `context/reducer.ts`, care nu e în §8.
 > Datele geografice stau în `public/geo/`: granițe din `world-atlas` 50m (Natural Earth; Crimeea la UA) și orașe din GeoNames `cities5000` fără cartiere (CC BY 4.0). La o versiune nouă se schimbă numele fișierului, fiindcă cele vechi rămân în cache.
 > Țara vine din granițe, nu din cel mai apropiat oraș: pe 206 localități mici din Moldova, prima variantă a greșit 8, a doua 23.
 > `field_location` se trimite doar pentru itemele care au (sau au avut) locație, deci restul trimit exact același body ca înainte.
@@ -116,12 +116,13 @@ Fiecare item atașat înseamnă un GET și un PATCH la sync.
 - **Formular:** chip de locație și chip de trip. Câmpul manual apare doar dacă e activat.
 - **Detaliu item:** loc, trip și hartă mică, dacă există coordonate.
 - **Home:** card de trip activ (ziua, total, medie pe zi, buget rămas) și card „My Trips”.
-- **Trips** (`/expenses/trips`): glob / hartă / heat map, apoi trips, zile, țări, % din lume (din 195), continente, orașe, ștampile.
-- **Trip:** total, cost pe zi, categorii, traseu, buget, comparație cu alte trips.
+- **Trips** (`/expenses/trips`): glob / hartă, apoi trips, zile, țări, orașe.
+- **Charts:** heat map pe străzi, din toate cheltuielile cu GPS (filtrele paginii se aplică).
+- **Trip:** total, cost pe zi, traseu, buget, comparație cu alte trips.
 - **Filtru per trip** în lista de cheltuieli.
 - **Profile → Location:** țara de acasă, cele două toggle-uri, ștergerea locațiilor.
 
-**Hărți:** MapLibre, încărcat doar unde apare o hartă. Globul și harta plată folosesc doar granițele locale. Heat map-ul cu străzi folosește un server de tile-uri fără cheie, care vede zona privită; îl alegem după verificarea condițiilor de folosire.
+**Hărți:** MapLibre, încărcat doar unde apare o hartă. Globul și harta plată de pe Trips folosesc doar granițele locale. Heat map-ul de pe Charts folosește OpenFreeMap (fără cheie); serverul vede zona privită.
 
 ---
 
