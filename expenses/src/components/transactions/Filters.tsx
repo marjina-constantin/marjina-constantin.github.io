@@ -1,18 +1,30 @@
-import React, { useLayoutEffect, useRef, useState, useCallback, useEffect } from 'react';
+import React, { useLayoutEffect, useRef, useState, useCallback, useEffect, useMemo } from 'react';
+import { Plane, Search, X } from 'lucide-react';
 import { categories } from '../../utils/constants';
 import { activeTags } from '../../tags/catalog';
 import { useTagCatalog } from '../../tags/store';
 import { useData } from '../../context';
-import { Search, X } from 'lucide-react';
 import { DataState } from '../../types/types';
+import { TRAVEL_CATEGORY, visibleTrips } from '../../trips/model';
+import { useTrips } from '../../trips/store';
 
 function Filters() {
   const { data, dataDispatch } = useData() as DataState;
   const catalog = useTagCatalog();
+  const { trips } = useTrips();
+  const tripChips = useMemo(() => {
+    const used = new Set(
+      (data.raw || [])
+        .filter((item) => item.type === 'transaction' && item.loc?.trip)
+        .map((item) => item.loc!.trip as string)
+    );
+    return visibleTrips(trips).filter((trip) => used.has(trip.id));
+  }, [trips, data.raw]);
 
   const [state, setState] = useState({
     category: data.category ?? '',
     textFilter: data.textFilter ?? '',
+    tripFilter: data.tripFilter ?? '',
   });
   const [showTextFilter, setShowTextFilter] = useState(false);
   const textInputRef = useRef<HTMLInputElement | null>(null);
@@ -32,13 +44,18 @@ function Filters() {
   useEffect(() => {
     const externalCategory = data.category ?? '';
     const externalTextFilter = data.textFilter ?? '';
-    const currentCategory = stateRef.current.category;
-    const currentTextFilter = stateRef.current.textFilter;
+    const externalTripFilter = data.tripFilter ?? '';
+    const current = stateRef.current;
     
-    if (externalCategory !== currentCategory || externalTextFilter !== currentTextFilter) {
+    if (
+      externalCategory !== current.category ||
+      externalTextFilter !== current.textFilter ||
+      externalTripFilter !== current.tripFilter
+    ) {
       setState({
         category: externalCategory,
         textFilter: externalTextFilter,
+        tripFilter: externalTripFilter,
       });
     }
     // Only sync on mount - don't re-sync on every external change to avoid interrupting typing
@@ -54,6 +71,18 @@ function Filters() {
     };
   }, []);
 
+  const applyFilter = useCallback(
+    (next: { category: string; textFilter: string; tripFilter: string }) => {
+      dataDispatch({
+        type: 'FILTER_DATA',
+        category: next.category,
+        textFilter: next.textFilter,
+        tripFilter: next.tripFilter,
+      });
+    },
+    [dataDispatch]
+  );
+
   // Debounced dispatch function - uses refs to avoid stale closures
   const debouncedDispatch = useCallback(() => {
     if (debounceTimeoutRef.current) {
@@ -61,36 +90,29 @@ function Filters() {
     }
     
     debounceTimeoutRef.current = setTimeout(() => {
-      const currentState = stateRef.current;
-      dataDispatch({
-        type: 'FILTER_DATA',
-        category: currentState.category,
-        textFilter: currentState.textFilter,
-      });
+      applyFilter(stateRef.current);
       debounceTimeoutRef.current = null;
     }, 300); // 300ms debounce - good balance between responsiveness and performance
-  }, [dataDispatch]);
+  }, [applyFilter]);
 
   const handleCategoryChange = useCallback((
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     const category = event.target.value;
-    setState((prevState) => ({
-      ...prevState,
+    const next = {
+      ...stateRef.current,
       category,
-    }));
+      ...(category !== TRAVEL_CATEGORY ? { tripFilter: '' } : {}),
+    };
+    setState(next);
     // Category changes are immediate (dropdown selection, no need to debounce)
     // Cancel any pending text filter debounce and dispatch immediately
     if (debounceTimeoutRef.current) {
       clearTimeout(debounceTimeoutRef.current);
       debounceTimeoutRef.current = null;
     }
-    dataDispatch({
-      type: 'FILTER_DATA',
-      category,
-      textFilter: stateRef.current.textFilter,
-    });
-  }, [dataDispatch]);
+    applyFilter(next);
+  }, [applyFilter]);
 
   const handleTextFilterChange = useCallback((
     event: React.ChangeEvent<HTMLInputElement>
@@ -110,15 +132,25 @@ function Filters() {
       clearTimeout(debounceTimeoutRef.current);
       debounceTimeoutRef.current = null;
     }
-    const next = stateRef.current.textFilter.toLowerCase() === tag.toLowerCase() ? '' : tag;
-    setState((prev) => ({ ...prev, textFilter: next }));
-    if (next) setShowTextFilter(true);
-    dataDispatch({
-      type: 'FILTER_DATA',
-      category: stateRef.current.category,
-      textFilter: next,
-    });
-  }, [dataDispatch]);
+    const nextText = stateRef.current.textFilter.toLowerCase() === tag.toLowerCase() ? '' : tag;
+    const next = { ...stateRef.current, textFilter: nextText };
+    setState(next);
+    if (nextText) setShowTextFilter(true);
+    applyFilter(next);
+  }, [applyFilter]);
+
+  const handleTripClick = useCallback((id: string) => {
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+      debounceTimeoutRef.current = null;
+    }
+    const next = {
+      ...stateRef.current,
+      tripFilter: stateRef.current.tripFilter === id ? '' : id,
+    };
+    setState(next);
+    applyFilter(next);
+  }, [applyFilter]);
 
   const handleClearFilters = useCallback(() => {
     // Cancel any pending debounce
@@ -126,18 +158,11 @@ function Filters() {
       clearTimeout(debounceTimeoutRef.current);
       debounceTimeoutRef.current = null;
     }
-    setState({
-      category: '',
-      textFilter: '',
-    });
+    const next = { category: '', textFilter: '', tripFilter: '' };
+    setState(next);
     setShowTextFilter(false);
-    // Dispatch immediately when clearing (no debounce needed)
-    dataDispatch({
-      type: 'FILTER_DATA',
-      category: '',
-      textFilter: '',
-    });
-  }, [dataDispatch]);
+    applyFilter(next);
+  }, [applyFilter]);
 
   useLayoutEffect(() => {
     if (showTextFilter && textInputRef.current) {
@@ -177,13 +202,9 @@ function Filters() {
                   debounceTimeoutRef.current = null;
                 }
                 setShowTextFilter(false);
-                setState((prev) => ({ ...prev, textFilter: '' }));
-                // Dispatch immediately when closing (no debounce needed)
-                dataDispatch({
-                  type: 'FILTER_DATA',
-                  category: stateRef.current.category,
-                  textFilter: '',
-                });
+                const next = { ...stateRef.current, textFilter: '' };
+                setState(next);
+                applyFilter(next);
               }}
               aria-label="Close search"
             >
@@ -204,10 +225,30 @@ function Filters() {
           </option>
         ))}
       </select>
-      {(state.textFilter || state.category) && (
+      {(state.textFilter || state.category || state.tripFilter) && (
         <button onClick={handleClearFilters} className="filters__clear-button">
           Clear Filters
         </button>
+      )}
+      {state.category === TRAVEL_CATEGORY && tripChips.length > 0 && (
+        <div className="filters__tags trip-chips">
+          {tripChips.map((trip) => {
+            const selected = state.tripFilter === trip.id;
+            return (
+              <button
+                key={trip.id}
+                type="button"
+                onClick={() => handleTripClick(trip.id)}
+                onMouseDown={(event) => event.preventDefault()}
+                className={`filters__tag trip-chips__chip${selected ? ' filters__tag--selected' : ''}`}
+                aria-pressed={selected}
+              >
+                <Plane size={14} aria-hidden />
+                <span>{trip.name}</span>
+              </button>
+            );
+          })}
+        </div>
       )}
       {state.category && activeTags(catalog, state.category).length > 0 && (
         <div className="filters__tags">

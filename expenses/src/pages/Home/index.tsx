@@ -85,7 +85,7 @@ const Home = () => {
     [items.groupedData]
   );
   const isFiltered = !!data.filtered;
-  const filterKey = `${data.category ?? ''}|${data.textFilter ?? ''}`;
+  const filterKey = `${data.category ?? ''}|${data.textFilter ?? ''}|${data.tripFilter ?? ''}`;
   const [currentMonthIndex, setCurrentMonthIndex] = useState(0);
   const currentMonth = useMemo(
     () => months[currentMonthIndex] ? months[currentMonthIndex] : months[0],

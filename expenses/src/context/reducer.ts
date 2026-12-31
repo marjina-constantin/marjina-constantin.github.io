@@ -157,12 +157,13 @@ const buildFilteredState = (items: TransactionOrIncomeItem[]) => {
 };
 
 /**
- * Filters transactions by category and/or text search.
+ * Filters transactions by category, text search and/or trip.
  */
 const filterTransactions = (
   raw: TransactionOrIncomeItem[],
   category: string,
-  textFilter: string
+  textFilter: string,
+  tripFilter: string
 ): TransactionOrIncomeItem[] => {
   let filtered = raw.filter((item) => item.type === 'transaction');
 
@@ -177,8 +178,15 @@ const filterTransactions = (
     );
   }
 
+  if (tripFilter) {
+    filtered = filtered.filter((item) => item.loc?.trip === tripFilter);
+  }
+
   return filtered;
 };
+
+const hasExpenseFilter = (category?: string, textFilter?: string, tripFilter?: string) =>
+  Boolean(category || textFilter || tripFilter);
 
 /**
  * Filters income data by text and/or hashtag tags.
@@ -218,6 +226,7 @@ export const DataReducer = (initialState: DataItems, action: ActionType) => {
       // Preserve filter state
       const preservedCategory = initialState.category || '';
       const preservedTextFilter = initialState.textFilter || '';
+      const preservedTripFilter = initialState.tripFilter || '';
       const preservedIncomeTextFilter = initialState.incomeTextFilter || '';
       const preservedIncomeSelectedTags = initialState.incomeSelectedTags || [];
       
@@ -226,6 +235,7 @@ export const DataReducer = (initialState: DataItems, action: ActionType) => {
         ...action,
         category: preservedCategory,
         textFilter: preservedTextFilter,
+        tripFilter: preservedTripFilter,
         incomeTextFilter: preservedIncomeTextFilter,
         incomeSelectedTags: preservedIncomeSelectedTags,
         changedItems: {
@@ -238,8 +248,13 @@ export const DataReducer = (initialState: DataItems, action: ActionType) => {
       let filteredState: any = null;
       let filteredRaw: TransactionOrIncomeItem[] | null = null;
       
-      if ((preservedCategory || preservedTextFilter) && baseState.raw) {
-        filteredRaw = filterTransactions(baseState.raw, preservedCategory, preservedTextFilter);
+      if (hasExpenseFilter(preservedCategory, preservedTextFilter, preservedTripFilter) && baseState.raw) {
+        filteredRaw = filterTransactions(
+          baseState.raw,
+          preservedCategory,
+          preservedTextFilter,
+          preservedTripFilter
+        );
         filteredState = buildFilteredState(filteredRaw);
       }
       
@@ -264,18 +279,19 @@ export const DataReducer = (initialState: DataItems, action: ActionType) => {
         changedItems: newChangedItems
       };
 
-    case 'FILTER_DATA':
-      if (
-        (action.category !== '' || action.textFilter !== '') &&
-        initialState.raw
-      ) {
-        const filtered = filterTransactions(initialState.raw, action.category, action.textFilter);
+    case 'FILTER_DATA': {
+      const category = action.category || '';
+      const textFilter = action.textFilter || '';
+      const tripFilter = action.tripFilter || '';
+      if (hasExpenseFilter(category, textFilter, tripFilter) && initialState.raw) {
+        const filtered = filterTransactions(initialState.raw, category, textFilter, tripFilter);
         const newState = buildFilteredState(filtered);
         return {
           ...initialState,
           filtered: newState,
-          category: action.category,
-          textFilter: action.textFilter,
+          category,
+          textFilter,
+          tripFilter,
           filteredRaw: filtered,
         };
       }
@@ -284,8 +300,10 @@ export const DataReducer = (initialState: DataItems, action: ActionType) => {
         filtered: null,
         category: '',
         textFilter: '',
+        tripFilter: '',
         filteredRaw: null,
       };
+    }
 
     case 'FILTER_INCOME_DATA':
       if (

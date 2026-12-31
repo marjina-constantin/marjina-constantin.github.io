@@ -67,6 +67,7 @@ export interface DataItems {
   totalPerYear?: ItemTotal;
   category?: string;
   textFilter?: string;
+  tripFilter?: string;
   incomeTextFilter?: string;
   incomeSelectedTags?: string[];
   filteredIncomeData?: TransactionOrIncomeItem[] | null;
@@ -99,6 +100,7 @@ export interface ActionType {
   error?: any;
   category?: string;
   textFilter?: string;
+  tripFilter?: string;
   groupedData?: Record<string, TransactionOrIncomeItem[]>;
   totals?: Record<string, number>;
   raw?: any[];
