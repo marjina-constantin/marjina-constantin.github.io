@@ -29,6 +29,9 @@ export const parseLocation = (value: unknown): ItemLocation | undefined => {
   return (parsed as ItemLocation).v === 1 ? (parsed as ItemLocation) : undefined;
 };
 
+export const hasCoordinates = (location?: ItemLocation) =>
+  Number.isFinite(location?.lat) && Number.isFinite(location?.lng);
+
 /** The text stored in Drupal, or '' when there is no location. */
 export const locationText = (value: unknown): string => {
   if (typeof value === 'string') return value.trim();

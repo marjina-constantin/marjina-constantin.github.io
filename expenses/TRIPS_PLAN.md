@@ -116,6 +116,7 @@ Fiecare item atașat înseamnă un GET și un PATCH la sync.
 
 - **Formular:** chip de locație și chip de trip. Câmpul manual apare doar dacă e activat.
 - **Detaliu item:** loc, trip și hartă mică, dacă există coordonate.
+- **Listă:** pin pe fiecare cheltuială cu GPS; deschide harta străzii la locul exact.
 - **Home:** card de trip activ (ziua, total, medie pe zi, buget rămas) și card „My Trips”.
 - **Trips** (`/expenses/trips`): glob / hartă, apoi trips, zile, țări, orașe.
 - **Charts:** heat map pe străzi, din toate cheltuielile cu GPS (filtrele paginii se aplică).
@@ -123,7 +124,7 @@ Fiecare item atașat înseamnă un GET și un PATCH la sync.
 - **Filtru per trip** în lista de cheltuieli.
 - **Profile → Location:** țara de acasă, cele două toggle-uri, ștergerea locațiilor.
 
-**Hărți:** MapLibre, încărcat doar unde apare o hartă. Globul și harta plată de pe Trips folosesc doar granițele locale. Heat map-ul de pe Charts folosește OpenFreeMap (fără cheie); serverul vede zona privită.
+**Hărți:** MapLibre, încărcat doar unde apare o hartă. Globul și harta plată de pe Trips folosesc doar granițele locale. Heat map-ul de pe Charts și pin-ul din listă folosesc OpenFreeMap (fără cheie); serverul vede zona privită.
 
 ---
 

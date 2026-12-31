@@ -3,10 +3,16 @@ import { MapPin } from 'lucide-react';
 import { ItemLocation } from '../../location/model';
 import { countryName } from '../../location/geo';
 
+export const placeParts = (location?: ItemLocation) => ({
+  city: location?.city?.trim() || '',
+  country: location?.cc ? countryName(location.cc) : '',
+});
+
 /** City, or the country when there is no city. A country that only came from the trip is skipped. */
 export const placeLabel = (location?: ItemLocation) => {
   if (!location || location.src === 'trip') return '';
-  return location.city || (location.cc ? countryName(location.cc) : '');
+  const { city, country } = placeParts(location);
+  return city || country;
 };
 
 const PlaceLine = ({ location }: { location?: ItemLocation }) => {

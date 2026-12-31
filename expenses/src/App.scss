@@ -2623,6 +2623,28 @@ html.hide-amounts {
         word-wrap: break-word;
         overflow-wrap: break-word;
       }
+
+      .transaction-pin {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 0 0 0.35rem;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--accent-color);
+        vertical-align: -0.15em;
+        cursor: pointer;
+        font: inherit;
+        -webkit-tap-highlight-color: transparent;
+
+        &:hover,
+        &:focus-visible {
+          color: var(--text-primary);
+          outline: none;
+        }
+      }
     }
 
     .transaction-place {
@@ -4810,6 +4832,21 @@ html.hide-amounts {
     }
   }
 
+  &--place &__stage,
+  &--place#{&}--pending,
+  &--heat#{&}--place &__stage,
+  &--heat#{&}--place#{&}--pending {
+    height: min(520px, 52vh);
+
+    @media (max-width: 640px) {
+      height: min(400px, 46vh);
+    }
+  }
+
+  &--heat#{&}--place &__stage::after {
+    display: none;
+  }
+
   &__canvas {
     height: 100%;
     opacity: 0;
@@ -4818,6 +4855,11 @@ html.hide-amounts {
     .maplibregl-ctrl-logo,
     .maplibregl-ctrl-attrib {
       display: none;
+    }
+
+    .maplibregl-marker {
+      transition: none;
+      animation: none;
     }
   }
 
@@ -5437,6 +5479,117 @@ $privacy-warn: #fde68a;
 }
 
 // The wizard renders inside the Profile page, so page rules like `.user-page h3 { width: 100% }` reach it.
+.modal-window > div:has(.place-sheet) {
+  box-sizing: border-box;
+  width: min(820px, calc(100vw - 1.25rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  padding: 1.6rem 1.25rem 1.2rem;
+}
+
+.place-sheet {
+  h2 {
+    margin-bottom: 0.85rem;
+  }
+
+  &__country {
+    margin: 0 0 0.2rem;
+    padding: 0 2.25rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: var(--text-secondary);
+  }
+
+  &__entry {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.85rem;
+    @include radius($border-radius-md);
+    background: var(--surface-1);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-highlight);
+    text-align: left;
+  }
+
+  &__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4rem;
+  }
+
+  &__day {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  &__month {
+    margin-top: 0.15rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  &__cat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    background: var(--category-tint, rgba(255, 255, 255, 0.1));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    @include radius($border-radius-md);
+    color: var(--text-primary);
+  }
+
+  &__dsc {
+    min-width: 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__sum {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__maps {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    margin-top: 1.05rem;
+    color: var(--accent-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--text-primary);
+      outline: none;
+    }
+  }
+}
+
 .modal-window > div:has(.privacy-wizard) {
   box-sizing: border-box;
   width: min(560px, calc(100vw - 2rem));

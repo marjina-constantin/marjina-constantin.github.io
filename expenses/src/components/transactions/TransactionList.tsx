@@ -1,10 +1,11 @@
-import React, { useRef, useMemo, useState, useCallback, useEffect } from 'react';
-import { Edit, Trash2, Wallet, ArrowUpCircle, TrendingUp, TrendingDown } from 'lucide-react';
+import React, { Suspense, useRef, useMemo, useState, useCallback, useEffect } from 'react';
+import { Edit, ExternalLink, MapPin, Trash2, Wallet, ArrowUpCircle, TrendingUp, TrendingDown } from 'lucide-react';
 import { formatNumber, getCategory } from '../../utils/utils';
 import { getCategoryIcon, getCategoryTint } from '../../utils/categoryIcons';
 import { TransactionOrIncomeItem } from '../../types/types';
 import StatCard from '../ui/StatCard';
 import SortControls from '../ui/SortControls';
+import Modal from '../ui/Modal';
 import { monthNames } from '../../utils/constants';
 import useSwipeActions from '../../hooks/useSwipeActions';
 import { useListSort } from '../../hooks/useListSort';
@@ -12,8 +13,22 @@ import { useListItems } from '../../hooks/useListItems';
 import { useFlipList } from '../../hooks/useFlipList';
 import ItemSyncIndicator from '../sync/ItemSyncIndicator';
 import HashtagText from '../ui/HashtagText';
-import PlaceLine from '../location/PlaceLine';
+import PlaceLine, { placeParts } from '../location/PlaceLine';
 import BudgetRings from '../budgets/BudgetRings';
+import { hasCoordinates } from '../../location/model';
+
+const PlaceMap = React.lazy(() => import('../location/PlaceMap'));
+
+type PlacePin = {
+  lat: number;
+  lng: number;
+  city: string;
+  country: string;
+  dt: string;
+  dsc: string;
+  sum: string;
+  cat?: string;
+};
 
 interface TransactionListProps {
   transactions: TransactionOrIncomeItem[];
@@ -46,6 +61,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [categoryTipId, setCategoryTipId] = useState<string | null>(null);
+  const [mapPin, setMapPin] = useState<PlacePin | null>(null);
   const tipTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { handleTouchStart, handleTouchMove, handleTouchEnd, deleteVisible, editVisible, swipedItemId } = useSwipeActions();
@@ -81,6 +97,9 @@ const TransactionList: React.FC<TransactionListProps> = ({
     () => (income > 0 && total ? parseFloat((income - total).toFixed(2)) : 0),
     [income, total]
   );
+  const pinDate = mapPin ? new Date(mapPin.dt) : null;
+  const PinCategoryIcon = mapPin ? getCategoryIcon(mapPin.cat) : null;
+  const pinCategoryLabel = mapPin ? getCategoryLabel(mapPin.cat) : '';
 
   return (
     <>
@@ -188,6 +207,32 @@ const TransactionList: React.FC<TransactionListProps> = ({
                 <div className="transaction-content">
                   <div className="transaction-name">
                     <HashtagText text={transaction.dsc || ''} />
+                    {hasCoordinates(transaction.loc) && (
+                      <button
+                        type="button"
+                        className="transaction-pin"
+                        title="Show on map"
+                        aria-label="Show on map"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const loc = transaction.loc!;
+                          const { city, country } = placeParts(loc);
+                          setMapPin({
+                            lat: loc.lat as number,
+                            lng: loc.lng as number,
+                            city,
+                            country,
+                            dt: transaction.dt,
+                            dsc: transaction.dsc || '',
+                            sum: transaction.sum,
+                            cat: transaction.cat,
+                          });
+                        }}
+                        onTouchStart={(e) => e.stopPropagation()}
+                      >
+                        <MapPin size={16} strokeWidth={2.25} aria-hidden />
+                      </button>
+                    )}
                     <ItemSyncIndicator itemId={transaction.id} failed={transaction.failed} />
                   </div>
                   {showPlace && <PlaceLine location={transaction.loc} />}
@@ -216,6 +261,54 @@ const TransactionList: React.FC<TransactionListProps> = ({
           );
         })}
       </div>
+
+      <Modal show={Boolean(mapPin)} onClose={() => setMapPin(null)}>
+        {mapPin && (
+          <div className="place-sheet">
+            {mapPin.city && mapPin.country ? (
+              <p className="place-sheet__country">{mapPin.country}</p>
+            ) : null}
+            <h2>{mapPin.city || mapPin.country || 'Place'}</h2>
+            {pinDate && PinCategoryIcon && (
+              <div className="place-sheet__entry">
+                <div className="place-sheet__date">
+                  <span className="place-sheet__day">{pinDate.getDate()}</span>
+                  <span className="place-sheet__month">
+                    {monthNames[pinDate.getMonth()].substring(0, 3).toUpperCase()}
+                  </span>
+                </div>
+                <span
+                  className="place-sheet__cat"
+                  style={{ '--category-tint': getCategoryTint(mapPin.cat) } as React.CSSProperties}
+                  title={pinCategoryLabel}
+                >
+                  <PinCategoryIcon className="category-icon" size={16} strokeWidth={1.75} aria-hidden />
+                </span>
+                <div className="place-sheet__dsc">
+                  {mapPin.dsc.trim() ? (
+                    <HashtagText text={mapPin.dsc} />
+                  ) : (
+                    pinCategoryLabel || 'No description'
+                  )}
+                </div>
+                <div className="place-sheet__sum">{formatNumber(mapPin.sum)}</div>
+              </div>
+            )}
+            <Suspense fallback={<div className="trip-map trip-map--heat trip-map--place trip-map--pending" />}>
+              <PlaceMap lat={mapPin.lat} lng={mapPin.lng} />
+            </Suspense>
+            <a
+              className="place-sheet__maps"
+              href={`https://www.google.com/maps?q=${mapPin.lat},${mapPin.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in Google Maps
+              <ExternalLink size={14} strokeWidth={2.25} aria-hidden />
+            </a>
+          </div>
+        )}
+      </Modal>
     </>
   );
 };
