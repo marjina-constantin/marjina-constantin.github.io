@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense } from 'react';
 import Highcharts from 'highcharts';
 import Filters from '../../components/transactions/Filters';
 import MonthlyTotals from '../../components/charts/MonthlyTotals';
@@ -57,18 +57,9 @@ const Charts = () => {
   const LastTwoMonthsAverage = React.lazy(
     () => import('../../components/charts/LastTwoMonthsAverage')
   );
-  const SpendHeat = React.lazy(() => import('../../components/charts/SpendHeat'));
 
   const { data, loading } = useDataFetcher();
   const noEntries = Object.keys(data.raw).length === 0;
-  const heatItems = useMemo(
-    () =>
-      (data.filteredRaw || data.raw || []).filter(
-        (item) =>
-          item.type === 'transaction' && item.loc?.lat !== undefined && item.loc?.lng !== undefined
-      ),
-    [data.filteredRaw, data.raw]
-  );
 
   return (
     <div>
@@ -92,12 +83,6 @@ const Charts = () => {
             <ChartSection><SavingsHistory /></ChartSection>
             <ChartSection><DailyAverage /></ChartSection>
             <ChartSection><DailyAverageTrend /></ChartSection>
-            {heatItems.length > 0 && (
-              <ChartSection>
-                <h3 className="heading">Where you spend</h3>
-                <SpendHeat items={heatItems} />
-              </ChartSection>
-            )}
             <ChartSection><LastTwoMonthsAverage /></ChartSection>
           </div>
         )

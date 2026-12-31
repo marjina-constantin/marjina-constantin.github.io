@@ -941,6 +941,25 @@ input[type="date"] {
 // FILTERS
 // =============================================================================
 
+.home-map {
+  padding: 0 1.5rem 0.25rem;
+
+  @media (max-width: 640px) {
+    padding: 0 1rem 0.25rem;
+  }
+
+  &:not(.is-on) {
+    display: none;
+  }
+
+  &__hint {
+    margin: 0.55rem 0 0.2rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -2445,8 +2464,16 @@ html.hide-amounts {
   // Sort Controls
   .sort-controls {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
+
+    .home-view-switch {
+      display: flex;
+      flex-shrink: 0;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
 
     .sort-button {
       background: var(--surface-1);
@@ -2481,6 +2508,12 @@ html.hide-amounts {
         color: var(--accent-color);
         font-weight: 500;
       }
+    }
+
+    .home-view-switch .sort-button {
+      width: 2.4rem;
+      padding: 0.5rem;
+      justify-content: center;
     }
   }
 
@@ -4840,6 +4873,15 @@ html.hide-amounts {
 
     @media (max-width: 640px) {
       height: min(400px, 46vh);
+    }
+  }
+
+  &--heat#{&}--home &__stage,
+  &--heat#{&}--home#{&}--pending {
+    height: min(460px, 48vh);
+
+    @media (max-width: 640px) {
+      height: min(320px, 42vh);
     }
   }
 

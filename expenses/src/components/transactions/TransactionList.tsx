@@ -44,6 +44,7 @@ interface TransactionListProps {
   sortable?: boolean;
   /** City or country under the description, when the item has a place. */
   showPlace?: boolean;
+  toolbarExtra?: React.ReactNode;
 }
 
 const TransactionList: React.FC<TransactionListProps> = ({
@@ -58,6 +59,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
   incomeTotals,
   sortable = true,
   showPlace = false,
+  toolbarExtra,
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [categoryTipId, setCategoryTipId] = useState<string | null>(null);
@@ -130,11 +132,12 @@ const TransactionList: React.FC<TransactionListProps> = ({
 
       {/* Transaction List */}
       <div className="transaction-list-component" ref={listRef}>
-        {sortable && (
+        {(sortable || toolbarExtra) && (
           <SortControls
             sortField={sortField}
             sortDirection={sortDirection}
             onSort={handleSort}
+            extra={toolbarExtra}
           />
         )}
 

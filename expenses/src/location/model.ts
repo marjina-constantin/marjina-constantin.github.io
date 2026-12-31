@@ -32,6 +32,24 @@ export const parseLocation = (value: unknown): ItemLocation | undefined => {
 export const hasCoordinates = (location?: ItemLocation) =>
   Number.isFinite(location?.lat) && Number.isFinite(location?.lng);
 
+export type MapViewBox = {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+};
+
+/** True when the point sits inside the visible map, including a wrap across 180°. No box = everything with GPS. */
+export const inMapView = (location: ItemLocation | undefined, box?: MapViewBox | null) => {
+  if (!location || !hasCoordinates(location)) return false;
+  if (!box) return true;
+  const lat = location.lat as number;
+  const lng = location.lng as number;
+  if (lat < box.south || lat > box.north) return false;
+  if (box.west <= box.east) return lng >= box.west && lng <= box.east;
+  return lng >= box.west || lng <= box.east;
+};
+
 /** The text stored in Drupal, or '' when there is no location. */
 export const locationText = (value: unknown): string => {
   if (typeof value === 'string') return value.trim();

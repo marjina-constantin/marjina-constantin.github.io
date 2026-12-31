@@ -3,7 +3,26 @@ import maplibregl, { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { STREET_STYLE, basemapColors, tintBasemap } from '../../location/basemap';
 import { countryName } from '../../location/geo';
+import { MapViewBox } from '../../location/model';
 import { TransactionOrIncomeItem } from '../../types/types';
+
+const boxOf = (map: MapLibreMap): MapViewBox => {
+  const bounds = map.getBounds();
+  return {
+    west: bounds.getWest(),
+    south: bounds.getSouth(),
+    east: bounds.getEast(),
+    north: bounds.getNorth(),
+  };
+};
+
+const fitItems = (map: MapLibreMap, list: TransactionOrIncomeItem[]) => {
+  const bounds = new maplibregl.LngLatBounds();
+  list.forEach((item) => bounds.extend([item.loc!.lng as number, item.loc!.lat as number]));
+  if (!bounds.isEmpty()) {
+    map.fitBounds(bounds, { padding: 56, maxZoom: 11, duration: 900, bearing: 0, pitch: 0 });
+  }
+};
 
 const asHeat = (items: TransactionOrIncomeItem[]) => ({
   type: 'FeatureCollection' as const,
@@ -18,11 +37,11 @@ const asHeat = (items: TransactionOrIncomeItem[]) => ({
 const asNames = (items: TransactionOrIncomeItem[]) => {
   const byCc = new Map<string, { lat: number; lng: number; n: number }>();
   for (const item of items) {
-    const cc = item.loc?.cc;
-    if (!cc || !Number.isFinite(item.loc?.lat) || !Number.isFinite(item.loc?.lng)) continue;
+    const { cc, lat, lng } = item.loc || {};
+    if (!cc || lat === undefined || lng === undefined) continue;
     const sum = byCc.get(cc) || { lat: 0, lng: 0, n: 0 };
-    sum.lat += item.loc.lat;
-    sum.lng += item.loc.lng;
+    sum.lat += lat;
+    sum.lng += lng;
     sum.n += 1;
     byCc.set(cc, sum);
   }
@@ -37,14 +56,26 @@ const asNames = (items: TransactionOrIncomeItem[]) => {
 };
 
 /** Street heat of every expense with GPS. MapLibre is loaded only with this chart. */
-const SpendHeat = ({ items }: { items: TransactionOrIncomeItem[] }) => {
+const SpendHeat = ({
+  items,
+  active = true,
+  onViewChange,
+}: {
+  items: TransactionOrIncomeItem[];
+  active?: boolean;
+  onViewChange?: (box: MapViewBox) => void;
+}) => {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const itemsRef = useRef(items);
+  const onViewChangeRef = useRef(onViewChange);
+  const activeRef = useRef(active);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const pinKey = items.map((item) => `${item.id},${item.loc!.lat},${item.loc!.lng},${item.sum}`).join('|');
   itemsRef.current = items;
+  onViewChangeRef.current = onViewChange;
+  activeRef.current = active;
 
   useEffect(() => {
     const node = host.current;
@@ -119,10 +150,13 @@ const SpendHeat = ({ items }: { items: TransactionOrIncomeItem[] }) => {
       });
     };
 
+    const startAt = first[0];
     map = new maplibregl.Map({
       container: node,
       style: STREET_STYLE,
-      center: [first[0].loc!.lng as number, first[0].loc!.lat as number],
+      center: startAt
+        ? [startAt.loc!.lng as number, startAt.loc!.lat as number]
+        : [20, 20],
       zoom: 2.2,
       fadeDuration: 0,
       attributionControl: false,
@@ -136,13 +170,20 @@ const SpendHeat = ({ items }: { items: TransactionOrIncomeItem[] }) => {
       tintBasemap(map);
       const list = itemsRef.current;
       paint(map, list);
-      const bounds = new maplibregl.LngLatBounds();
-      list.forEach((item) => bounds.extend([item.loc!.lng as number, item.loc!.lat as number]));
-      if (!bounds.isEmpty()) {
-        map.fitBounds(bounds, { padding: 56, maxZoom: 11, duration: 900, bearing: 0, pitch: 0 });
-      }
+      fitItems(map, list);
       setReady(true);
     });
+    let frame = 0;
+    const emitView = () => {
+      if (!map) return;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (cancelled || !map || !activeRef.current) return;
+        onViewChangeRef.current?.(boxOf(map));
+      });
+    };
+    map.on('move', emitView);
     map.on('error', () => {
       if (!cancelled && map && !map.isStyleLoaded()) {
         setError("Couldn't load the street map. Check your connection.");
@@ -151,6 +192,7 @@ const SpendHeat = ({ items }: { items: TransactionOrIncomeItem[] }) => {
 
     return () => {
       cancelled = true;
+      if (frame) cancelAnimationFrame(frame);
       map?.remove();
       mapRef.current = null;
     };
@@ -159,12 +201,25 @@ const SpendHeat = ({ items }: { items: TransactionOrIncomeItem[] }) => {
   useEffect(() => {
     const map = mapRef.current;
     if (!map?.getSource('heat')) return;
-    (map.getSource('heat') as GeoJSONSource).setData(asHeat(items));
-    (map.getSource('names') as GeoJSONSource | undefined)?.setData(asNames(items));
-  }, [pinKey, items]);
+    const list = itemsRef.current;
+    (map.getSource('heat') as GeoJSONSource).setData(asHeat(list));
+    (map.getSource('names') as GeoJSONSource | undefined)?.setData(asNames(list));
+    fitItems(map, list);
+  }, [pinKey]);
+
+  useEffect(() => {
+    if (!active) return;
+    const map = mapRef.current;
+    if (!map) return;
+    const id = requestAnimationFrame(() => {
+      map.resize();
+      onViewChangeRef.current?.(boxOf(map));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [active, ready]);
 
   return (
-    <div className={`trip-map trip-map--heat${ready ? ' is-ready' : ''}`}>
+    <div className={`trip-map trip-map--heat trip-map--home${ready ? ' is-ready' : ''}`}>
       <div className="trip-map__stage">
         <div ref={host} className="trip-map__canvas" />
         <div className="trip-map__veil" aria-hidden />

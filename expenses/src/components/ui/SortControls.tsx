@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 import { ArrowUpDown, ChevronUp, ChevronDown } from 'lucide-react';
 import { SortField, SortDirection } from '../../hooks/useListSort';
 
@@ -6,6 +6,7 @@ interface SortControlsProps {
   sortField: SortField;
   sortDirection: SortDirection;
   onSort: (field: SortField) => void;
+  extra?: ReactNode;
 }
 
 const getSortIcon = (
@@ -29,6 +30,7 @@ const SortControls: React.FC<SortControlsProps> = ({
   sortField,
   sortDirection,
   onSort,
+  extra,
 }) => (
   <div className="sort-controls">
     <button
@@ -43,6 +45,7 @@ const SortControls: React.FC<SortControlsProps> = ({
     >
       Amount {getSortIcon('amount', sortField, sortDirection)}
     </button>
+    {extra}
   </div>
 );
 
