@@ -188,7 +188,6 @@ const TripDetail = ({ trip, onBack, pickFirst }: TripDetailProps) => {
           changedItems={changedItems}
           handleClearChangedItem={(id: string) => dataDispatch({ type: 'CLEAR_CHANGED_ITEM', id })}
           sortable={false}
-          showPlace
         />
       ) : (
         <p className="trip-empty">No expenses in this trip yet.</p>

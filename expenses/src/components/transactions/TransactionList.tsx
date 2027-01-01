@@ -13,7 +13,7 @@ import { useListItems } from '../../hooks/useListItems';
 import { useFlipList } from '../../hooks/useFlipList';
 import ItemSyncIndicator from '../sync/ItemSyncIndicator';
 import HashtagText from '../ui/HashtagText';
-import PlaceLine, { placeParts } from '../location/PlaceLine';
+import { placeParts } from '../location/PlaceLine';
 import BudgetRings from '../budgets/BudgetRings';
 import { hasCoordinates } from '../../location/model';
 
@@ -42,8 +42,6 @@ interface TransactionListProps {
   total?: number;
   incomeTotals?: { [month: string]: number };
   sortable?: boolean;
-  /** City or country under the description, when the item has a place. */
-  showPlace?: boolean;
   toolbarExtra?: React.ReactNode;
 }
 
@@ -58,7 +56,6 @@ const TransactionList: React.FC<TransactionListProps> = ({
   total,
   incomeTotals,
   sortable = true,
-  showPlace = false,
   toolbarExtra,
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
@@ -238,7 +235,6 @@ const TransactionList: React.FC<TransactionListProps> = ({
                     )}
                     <ItemSyncIndicator itemId={transaction.id} failed={transaction.failed} />
                   </div>
-                  {showPlace && <PlaceLine location={transaction.loc} />}
                 </div>
                 {/* Price */}
                 <div className="transaction-price">{formatNumber(transaction.sum)}</div>

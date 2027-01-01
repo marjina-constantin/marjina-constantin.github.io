@@ -234,7 +234,6 @@ const Home = () => {
           month={showMap ? undefined : currentMonth}
           total={showMap ? undefined : items.totals?.[currentMonth]}
           incomeTotals={showMap ? undefined : items.incomeTotals}
-          showPlace={showMap}
           toolbarExtra={
             <div className="home-view-switch" role="group" aria-label="Home view">
               <button
