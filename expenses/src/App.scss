@@ -2020,7 +2020,6 @@ body:has(.modal-window) .page-add-btn {
       background: var(--surface-2);
       border-color: var(--surface-border-strong);
       transform: translateY(-2px);
-      box-shadow: var(--surface-highlight), var(--glow-accent-sm);
     }
   }
 
@@ -2029,7 +2028,6 @@ body:has(.modal-window) .page-add-btn {
     height: 48px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--accent-color) 15%, transparent);
-    box-shadow: 0 0 18px -4px color-mix(in srgb, var(--accent-color) 35%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
